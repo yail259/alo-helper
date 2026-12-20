@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alo: privacy</title>
+<meta name="description" content="What Alo sees, where it goes, what is kept, and how to turn it off.">
+<link rel="icon" href="favicon.svg?v=amber" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#f5f0e8;color:#2b2520;font:18px/1.6 "Hanken Grotesk",system-ui,sans-serif}
+main{max-width:720px;margin:0 auto;padding:48px 24px 80px}
+h1{font:400 48px/1.1 "Instrument Serif",serif;margin:0 0 8px}
+h2{font:400 30px/1.2 "Instrument Serif",serif;margin:40px 0 8px}
+p,li{margin:0 0 12px}
+ul{padding-left:22px}
+a{color:inherit;text-underline-offset:3px}
+.lede{color:#6b6157;font-size:20px}
+.back{display:inline-block;margin-bottom:32px;color:#6b6157}
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="/">← Alo</a>
+<h1>Privacy</h1>
+<p class="lede">Alo has to look at the screen to help, so here is exactly what it sees, where that goes, and what is kept.</p>
+
+<h2>What Alo sees and hears</h2>
+<ul>
+<li><b>The screen, when they ask Alo something.</b> One picture per step, so Alo can see what to point at or click.</li>
+<li><b>The screen, about once a minute, for the scam check.</b> The family can switch the scam check off, or make it less often, in the family app.</li>
+<li><b>Their voice stays on the computer.</b> Speech is turned into text on the computer itself. Only the words are sent, never the sound.</li>
+</ul>
+
+<h2>Where it goes</h2>
+<ul>
+<li><b>Questions and their screen pictures</b> go over an encrypted connection to Alo's server, which passes them straight to Claude, the AI made by Anthropic. Alo's server doesn't save the pictures. Anthropic doesn't train its models on them; it keeps them only as its API data policy says.</li>
+<li><b>Scam check pictures</b> go through Alo's server to a small AI model, reached through OpenRouter, that answers one question: does this look like a scam? Each check asks OpenRouter for zero data retention, meaning only services that keep nothing may answer it. If it looks like a scam, a clearer picture goes to Claude for a second look.</li>
+<li>Nothing is sold, and nothing is used for advertising.</li>
+</ul>
+
+<h2>What is kept</h2>
+<ul>
+<li><b>On the computer:</b> a history of what Alo did, and short notes about how the computer is set up ("the printer is HP"), so it can undo things and remember. On Windows both are encrypted so only that Windows account can read them. On the Mac test version they are protected by the Mac's own login, not extra encryption. Alo never saves passwords, codes or card numbers.</li>
+<li><b>On Alo's server:</b> the family's email addresses, each computer's settings, daily counts of use and cost, and the family feed: alerts, and their questions with Alo's answers if "share questions with the family" is on. The password for remote help is stored encrypted.</li>
+<li><b>If Alo crashes</b>, it sends its version number and the one line saying where it failed, so we can fix it. Nothing from the screen or their questions.</li>
+</ul>
+
+<h2>Turning it off</h2>
+<ul>
+<li><b>Turn Alo off</b>, in Alo's menu: it stops listening and stops looking at the screen, and stays off, even after a restart, until they open Alo again. The family gets a note that it was turned off.</li>
+<li><b>Pause for an hour</b>: Alo stops answering "Hey Alo" and stops the scam check for an hour.</li>
+<li>Switch off the scam check, or question sharing, any time in the family app.</li>
+<li><b>Disconnect this PC</b> in the family app: the computer forgets its link to the family and sends no more questions or pictures.</li>
+<li><b>Delete history</b> in the family app's Activity tab: the family's whole feed is deleted from the server.</li>
+<li><b>Uninstalling</b> on Windows: tick "Delete the application data" and the history, notes and settings on the computer are deleted, and it leaves the family's list.</li>
+</ul>
+</main>
+</body>
+</html>

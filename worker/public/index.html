@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alo</title>
+<meta name="description" content="Alo is a little knitted helper in the corner of an older relative's computer. They click it and ask out loud. It shows them what to click, or after a yes, does it for them.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Alo: they ask out loud, and Alo does the fiddly bit">
+<meta property="og:description" content="Computer help for older relatives. They say “Hey Alo” and ask. It shows them what to click, or after a yes, does it for them.">
+<meta property="og:url" content="https://alo.blueprintlab.workers.dev/">
+<meta property="og:image" content="https://alo.blueprintlab.workers.dev/share.jpg?v=warm">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Alo, a knitted amber ball, answering on an older person's computer: The writing is bigger now.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f5f0e8">
+<link rel="icon" href="favicon.svg?v=amber" type="image/svg+xml">
+<link rel="icon" href="app/icon-192.png?v=amber" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="app/icon-192.png?v=amber">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600&family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="preload" as="image" imagesrcset="img/hands-900.jpg 900w, img/hands-1600.jpg 1600w, img/hands.jpg 2400w" imagesizes="100vw" fetchpriority="high">
+<script>document.documentElement.classList.add('js');if(matchMedia('(min-width:961px) and (prefers-reduced-motion:no-preference)').matches)document.documentElement.classList.add('demo')</script>
+<style>
+/* DIRECTION calm and warm, after Daylight: paper, sunlight through blinds across the page, real homes in
+   real light, light type with italic serif for the human half of each line, mono labels.
+   BRAND Alo is marigold wool, and the brand's amber is Alo's: buttons, the logo, the corner helper.
+   The panels drawn on the page copy the real PC app (green "yes", blue answers), as screenshots would.
+   MOTION only transform and opacity, so it stays smooth on old laptops: the sunlight is one painted
+   image that drifts, reveals and parallax run on scroll, and Alo's faces change only while it talks. */
+:root{color-scheme:light;interpolate-size:allow-keywords;--paper:#f5f0e8;--paper2:#ede5d8;--cream:#fffaf2;--ink:#2b2520;--ink2:#6b6157;--ink3:#8f857a;--line:rgb(43 37 32/.13);--amber:#f5a524;--amber2:#e8961a;--coral:#d4603f;--night:#1d1915;
+ --sans:"Hanken Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;--serif:"Instrument Serif",Georgia,serif;--mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;--wf:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;
+ --ease:cubic-bezier(.2,.7,.2,1);--spring:cubic-bezier(.3,1.4,.5,1)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-padding-top:90px;scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 18px/1.6 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:inherit}
+button,input,select{font:inherit;color:inherit}
+h1,h2,h3,p,ol,ul{margin:0}
+h1,h2{font-weight:300;letter-spacing:-.035em;text-wrap:balance}
+em{font-family:var(--serif);font-style:italic;font-weight:400;letter-spacing:-.01em}
+h1 em,h2 em,.big em{font-size:1.08em;line-height:.9}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:6px}
+.mono{font:500 12.5px/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 24px;border:0;border-radius:12px;background:var(--amber);color:var(--ink);font:600 14px/1 var(--sans);letter-spacing:.07em;text-transform:uppercase;text-decoration:none;cursor:pointer;white-space:nowrap;transition:background .2s,transform .2s var(--spring)}
+.btn:hover{background:var(--amber2);transform:translateY(-1px)}
+.btn:active{transform:scale(.97)}
+
+/* sunlight through blinds: painted once (img/sun.webp), it only drifts, so it costs almost nothing */
+.sun{position:fixed;inset:-10vh -10vw;z-index:0;pointer-events:none;background:url(img/sun.webp) 60% 40%/cover no-repeat;opacity:.17;will-change:transform;animation:sun 28s ease-in-out infinite alternate}
+@keyframes sun{from{transform:translate3d(-2%,-1%,0) rotate(-.8deg)}to{transform:translate3d(2%,1.5%,0) rotate(.6deg)}}
+main,footer{position:relative;z-index:1}
+
+/* Alo: one drawing (helper/mascot.py), its faces switched with classes */
+.alo{display:block;overflow:visible}
+.alo .m-open,.alo .m-talk,.alo .m-o,.alo .m-arcs{display:none}
+.alo.listen .m-shut,.alo.listen .m-smile,.alo.talk .m-smile{display:none}
+.alo.listen .m-open,.alo.listen .m-o,.alo.listen .m-arcs,.alo.talk .m-talk{display:inline}
+.alo.talk .m-talk{transform-box:fill-box;transform-origin:50% 0;animation:talk .26s ease-in-out infinite alternate}
+@keyframes talk{from{transform:scaleY(.35)}}
+.alo.listen .m-arcs{animation:hear 1s ease-in-out infinite}
+@keyframes hear{50%{opacity:.3}}
+.alo .m-eye{transform-box:fill-box;transform-origin:center;animation:blink 4.5s infinite}
+@keyframes blink{0%,95%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+/* the button on their PC: the ball with a label under it */
+.pcbtn{position:relative;display:grid;justify-items:center;width:104px}
+.pcbtn .ball{width:104px;height:104px;filter:drop-shadow(0 8px 10px rgb(0 0 0/.35));transition:transform .2s var(--spring)}
+.pcbtn .ball img{width:100%;height:100%;display:block}
+.pcbtn b{position:relative;margin-top:-14px;padding:5px 14px;border-radius:999px;background:#2b2520;color:#fff;font:700 15px/1.15 var(--wf);white-space:nowrap;box-shadow:0 6px 14px rgb(0 0 0/.25);transition:background .25s}
+.pcbtn.busy b{background:#b8432a}
+.pcbtn b .s2,.pcbtn.busy b .s1{display:none}
+.pcbtn.busy b .s2{display:inline}
+.pcbtn.tap .ball{transform:scale(.9)}
+.pcbtn.hop .ball{animation:hop .7s var(--ease)}
+@keyframes hop{30%{transform:translateY(-16px) scale(.96,1.05)}60%{transform:translateY(0) scale(1.06,.94)}}
+.idle-bob{animation:bob 5s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-4px) rotate(-3deg)}}
+
+/* panels, drawn as the PC app draws them (helper/ui.py): cream cards with Alo's face, amber for yes */
+.pnl{display:grid;gap:10px;background:var(--cream);color:var(--ink);border:1px solid #e6dccd;border-radius:20px;padding:14px 16px 16px;font:16px/1.4 var(--wf);box-shadow:0 16px 36px -18px rgb(43 37 32/.5)}
+.hd{display:grid;grid-template-columns:42px 1fr;column-gap:11px;align-items:start}
+.pnl .hd img,.warn .hd img{grid-row:span 2;width:42px;height:42px;object-fit:contain}
+.hd b{font-size:16.5px;line-height:1.3;font-weight:700}
+.hd small{color:var(--ink2);font-size:13.5px}
+.hd span{font-size:15.5px}
+.pnl .tx{font-size:17.5px;line-height:1.35;min-height:1.35em}
+.pnl .hint{color:var(--ink2);font-size:13px}
+.conf{border:2px solid var(--amber)}
+.conf .row{display:flex;gap:8px}
+.conf .row span{flex:1.4;display:grid;place-items:center;height:42px;border-radius:13px;background:var(--amber);color:var(--ink);font-weight:600;font-size:15px;transition:transform .12s,background .12s}
+.conf .row span+span{flex:1;background:var(--paper2)}
+.conf .row span.down{transform:scale(.94);background:var(--amber2)}
+
+/* nav: the logo on the left, a floating pill on the right */
+.logo,.pill{position:fixed;top:18px;z-index:40;border-radius:14px;background:rgb(255 250 242/.94);box-shadow:0 1px 0 rgb(255 255 255/.6) inset,0 6px 20px -10px rgb(43 37 32/.35)}
+.logo{left:18px;display:flex;align-items:center;gap:7px;padding:5px 15px 5px 6px;text-decoration:none}
+.logo img{width:34px;height:34px;display:block;transition:transform .6s var(--spring)}
+.logo:hover img{transform:rotate(-20deg)}
+.logo span,.brand span{font:italic 400 31px/1 var(--serif);letter-spacing:-.01em;margin-top:-3px}
+.pill{right:18px;display:flex;align-items:center;gap:2px;padding:5px}
+.pill a:not(.btn){padding:9px 13px;border-radius:9px;font-size:15px;font-weight:500;text-decoration:none;color:var(--ink2);transition:background .2s,color .2s}
+.pill a:not(.btn):hover{color:var(--ink);background:rgb(43 37 32/.06)}
+.btn.line{background:transparent;box-shadow:inset 0 0 0 2px var(--ink)}.btn.line:hover{background:var(--ink);color:#fff}
+.pill .btn{min-height:40px;padding:0 16px;border-radius:9px;font-size:12.5px;margin-left:4px}
+
+/* hero: one real photo, inset in a rounded frame */
+.hero{padding:10px;height:max(620px,min(100svh,980px))}
+.hf{position:relative;height:100%;border-radius:22px;overflow:hidden;background:#3a2c22;isolation:isolate}
+.hf>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%;z-index:-2;animation:settle 2.8s var(--ease) both}
+@keyframes settle{from{scale:1.12}}
+.hshade{position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgb(24 17 12/.05) 40%,rgb(24 17 12/.72) 100%),linear-gradient(90deg,rgb(24 17 12/.45),transparent 60%)}
+.hcopy{position:absolute;left:clamp(22px,4vw,56px);bottom:clamp(96px,11vh,120px);max-width:min(760px,88%);color:#fffaf2;display:grid;gap:18px}
+.hcopy h1{font-size:clamp(44px,6.1vw,96px);line-height:.98}
+/* the demo's "make the writing bigger" really happens: the headline starts at 2/3 size and zooms to 150% */
+.demo .hcopy{transform-origin:0 100%;transition:transform 1.1s var(--ease)}
+.demo .hero:not(.zoomed) .hcopy{transform:scale(.5)}
+.hcopy .ln{display:block;animation:rise 1.1s var(--ease) .15s both}
+.hcopy .ln+.ln{animation-delay:.3s}
+.hcopy p{font-size:clamp(18px,1.5vw,21px);max-width:30em;color:rgb(255 250 242/.88);animation:rise 1.1s var(--ease) .5s both}
+.hbar{position:absolute;left:clamp(22px,4vw,56px);right:clamp(16px,2vw,24px);bottom:clamp(16px,2vw,24px);display:flex;align-items:center;justify-content:flex-end;gap:20px;color:rgb(255 250 242/.92);animation:rise 1.1s var(--ease) .65s both}
+.hbar .mono{margin-right:auto}
+.hbar .mac{color:inherit;font-size:15px;text-underline-offset:3px}
+.hbar .btn{min-height:56px;padding:0 34px}
+.hbar .btn.line{color:#fff;box-shadow:inset 0 0 0 2px rgb(255 255 255/.85)}.hbar .btn.line:hover{background:#fff;color:var(--ink)}
+.logo,.pill{animation:drop .9s var(--ease) .1s both}
+@keyframes rise{from{opacity:0;transform:translateY(30px)}}
+@keyframes drop{from{opacity:0;transform:translateY(-14px)}}
+@keyframes fade{from{opacity:0}}
+/* the little conversation, in the corner of the photo as it would be on their screen */
+.hdemo{position:absolute;right:clamp(18px,3vw,44px);top:clamp(92px,12vh,130px);width:min(430px,44%);height:420px;animation:fade 1s .9s both}
+.hdemo .pcbtn{position:absolute;right:0;bottom:0;width:132px}
+.hdemo .pcbtn .ball{width:132px;height:132px}
+.hdemo .pcbtn b{font-size:18px;padding:6px 17px}
+.hdemo .pnl{font-size:19px;gap:13px;padding:18px 20px 20px;border-radius:24px}
+.hdemo .hd{grid-template-columns:54px 1fr;column-gap:13px}
+.hdemo .pnl .hd img{width:54px;height:54px}
+.hdemo .hd b{font-size:20.5px}
+.hdemo .hd small{font-size:16px}
+.hdemo .hd span{font-size:19px;line-height:1.35}
+.hdemo .pnl .tx{font-size:21.5px}
+.hdemo .pnl .hint{font-size:15.5px}
+.hdemo .conf .row{gap:10px}
+.hdemo .conf .row span{height:52px;border-radius:15px;font-size:18px}
+.hdemo .bub{position:absolute;right:0;bottom:142px;width:100%;opacity:0;transform:translateY(10px) scale(.95);transform-origin:90% 100%;transition:opacity .3s,transform .45s var(--spring);pointer-events:none}
+.hdemo .bub.on{opacity:1;transform:none}
+
+/* sections on paper */
+.sec{padding:clamp(80px,11vw,160px) clamp(20px,5vw,72px)}
+.in{max-width:1240px;margin:0 auto}
+.big{font-size:clamp(30px,3.7vw,56px);line-height:1.12;font-weight:300;letter-spacing:-.035em;text-align:center;max-width:22em;margin:0 auto;text-wrap:balance}
+.big.soft{color:var(--ink3);margin-top:.8em}
+.mani{padding-top:clamp(110px,15vw,220px);padding-bottom:clamp(90px,12vw,180px)}
+.h2{font-size:clamp(36px,4.6vw,70px);line-height:1.02}
+.lede{margin-top:20px;max-width:34em;font-size:clamp(18px,1.45vw,21px);color:var(--ink2)}
+.head{display:grid;gap:18px;justify-items:center;text-align:center;margin-bottom:clamp(40px,5vw,64px)}
+.head .lede{margin-top:0}
+.pad0{padding-top:0}
+
+/* how it works: photo cards like pages from an album */
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,2vw,24px)}
+.card figure{margin:0;aspect-ratio:4/5;border-radius:18px;overflow:hidden;background:var(--paper2)}
+.card figure img{width:100%;height:100%;object-fit:cover;display:block}
+.card h3{margin-top:18px;font:600 19px/1.3 var(--sans);letter-spacing:-.01em}
+.card p{margin-top:4px;font-size:16.5px;color:var(--ink2);max-width:26em}
+.card figure.ui{display:grid;place-items:center;padding:24px;background:radial-gradient(circle at 30% 20%,#fbe4bd,#f1cc8e 70%)}
+.uiw{display:grid;gap:14px;width:100%;max-width:310px;justify-items:end}
+.uiw .pcbtn{width:84px}.uiw .pcbtn .ball{width:84px;height:84px}.uiw .pcbtn b{font-size:13px}
+
+/* scams: the one dark room on the page */
+.dark{position:relative;max-width:1400px;margin:0 auto;border-radius:24px;background:var(--night);color:#f3ece2;padding:clamp(36px,6vw,96px);display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:clamp(36px,6vw,96px);align-items:center;overflow:hidden;isolation:isolate}
+.dark::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse 55% 70% at 85% 30%,rgb(245 165 36/.18),transparent 70%);animation:breathe 7s ease-in-out infinite alternate}
+@keyframes breathe{from{opacity:.55}}
+.dark .mono{color:#cbbfb0}
+.dark .h2{margin-top:18px}
+.dark .lede{color:#cbbfb0}
+.stackc{display:grid;gap:18px;justify-items:center}
+.warn{--rest:rotate(-1.2deg);width:min(100%,390px);padding:20px 22px 22px;border-radius:22px;background:#fff3ec;color:var(--ink);border:3px solid #b8432a;font:15.5px/1.45 var(--wf);display:grid;gap:14px;box-shadow:0 26px 60px -24px rgb(0 0 0/.7);transform:var(--rest)}
+.warn .hd{grid-template-columns:52px 1fr;column-gap:13px}
+.warn .hd img{width:52px;height:52px}
+.warn b{color:#b8432a;font:700 20px/1.2 var(--wf);margin-bottom:6px}
+.warn .go{display:grid;place-items:center;height:46px;border-radius:14px;background:#b8432a;color:#fff;font-weight:600;font-size:15.5px}
+.ping{--rest:translateX(18px) rotate(1deg);width:min(100%,360px);display:grid;grid-template-columns:38px 1fr;gap:2px 12px;padding:13px 15px;border-radius:18px;background:rgb(255 250 242/.96);color:#1f1b17;font-size:15px;line-height:1.4;box-shadow:0 20px 44px -18px rgb(0 0 0/.75);transform:var(--rest)}
+.ping img{grid-row:span 3;width:38px;height:38px}
+.ping small{color:#7a7066;font-size:13px}
+
+/* family */
+.fam{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:clamp(36px,6vw,96px);align-items:center}
+.fam figure{margin:0;border-radius:22px;overflow:hidden;aspect-ratio:5/6}
+.fam figure img{width:100%;height:100%;object-fit:cover;object-position:40% 50%;display:block}
+.fam .h2{margin-top:18px}
+.nums{list-style:none;padding:0;margin-top:34px;display:grid;border-top:1px solid var(--line)}
+.nums li{display:grid;grid-template-columns:54px 1fr;gap:12px;padding:18px 0;border-bottom:1px solid var(--line);font-size:18px}
+.nums .mono{padding-top:5px;color:var(--ink3)}
+
+/* safety: four promises */
+.promises{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(20px,3vw,40px)}
+.promises div{border-top:1px solid var(--ink);padding-top:18px;display:grid;gap:10px;align-content:start}
+.promises p{font-size:16.5px;color:var(--ink2)}
+
+/* setup */
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,2vw,24px)}
+.step{border-radius:20px;background:rgb(255 250 242/.75);border:1px solid var(--line);padding:clamp(22px,2.4vw,32px);display:grid;gap:10px;align-content:start;min-height:280px}
+.step .mono{color:var(--ink3)}
+.step h3{font:300 clamp(24px,2.2vw,32px)/1.15 var(--sans);letter-spacing:-.03em}
+.step p{font-size:16.5px;color:var(--ink2)}
+.code{margin-top:auto;justify-self:start;font:700 clamp(30px,2.8vw,40px)/1 var(--wf);letter-spacing:.14em;padding:14px 14px 14px 20px;border:3px dashed var(--amber);border-radius:18px;background:#fff;color:var(--ink)}
+.code i{font-style:normal;display:inline-block}
+.js .code i{opacity:0}
+.js .code.seen i{opacity:1;animation:digit .5s var(--spring) both;animation-delay:calc(var(--n) * 90ms + .3s)}
+@keyframes digit{from{opacity:0;transform:translateY(10px)}}
+.yes{margin-top:auto;justify-self:start;display:flex;gap:8px}
+.yes span{padding:10px 18px;border-radius:6px;background:#005fb8;color:#fff;font:600 15px/1 var(--wf)}
+.yes span+span{background:#e6e0d6;color:#1b1b1b}
+.yes.seen span:first-child{animation:press 3s 1s ease-in-out infinite}
+@keyframes press{0%,80%,100%{transform:none}86%{transform:scale(.92)}}
+.step .ask{margin-top:auto;display:flex;align-items:center;gap:10px;font-family:var(--wf);font-size:15px}
+.step .ask img{width:54px;height:54px}
+.step .ask span{padding:10px 14px;border-radius:14px 14px 14px 4px;background:#fff;border:1px solid var(--line)}
+
+/* questions */
+.faq{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:clamp(32px,6vw,96px);align-items:start}
+.faq .lede a{color:var(--ink);font-weight:500}
+.qs{border-top:1px solid var(--line)}
+.qs details{border-bottom:1px solid var(--line)}
+.qs details::details-content{block-size:0;overflow:hidden;transition:block-size .45s var(--ease),content-visibility .45s allow-discrete}
+.qs details[open]::details-content{block-size:auto}
+.qs summary{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:22px 2px;font:400 clamp(20px,1.8vw,24px)/1.3 var(--sans);letter-spacing:-.02em;cursor:pointer;list-style:none}
+.qs summary::-webkit-details-marker{display:none}
+.qs summary i{flex:none;width:30px;height:30px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;font:300 22px/1 var(--sans);font-style:normal;transition:transform .35s var(--spring),background .2s}
+.qs summary:hover i{background:var(--cream)}
+.qs details[open] summary i{transform:rotate(45deg)}
+.qs details p{padding:0 2px 24px;max-width:60ch;color:var(--ink2)}
+
+/* waitlist: a sunlit room, with the form on the table */
+.join{padding:10px}
+.jf{position:relative;max-width:1400px;margin:0 auto;min-height:min(820px,92svh);border-radius:24px;overflow:hidden;display:grid;align-items:center;justify-items:end;padding:clamp(18px,4vw,64px);isolation:isolate}
+.jf>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:30% 60%;z-index:-1}
+.fc{width:min(100%,460px);background:rgb(255 250 242/.97);border:1.5px solid var(--amber);border-radius:20px;padding:clamp(24px,3vw,36px);display:grid;gap:6px;box-shadow:0 30px 70px -30px rgb(43 37 32/.6)}
+.fc h2{font-size:clamp(32px,3vw,44px);line-height:1.05}
+.fc>p{color:var(--ink2);margin:6px 0 8px}
+.fc label{margin-top:10px;font-size:15px;font-weight:600}
+.fc input,.fc select{width:100%;height:52px;padding:0 14px;border:1px solid rgb(43 37 32/.22);border-radius:12px;background:#fff;font-size:17px;transition:border-color .2s,box-shadow .2s}
+.fc input:focus,.fc select:focus{outline:none;border-color:var(--ink);box-shadow:0 0 0 3px rgb(245 165 36/.35)}
+.fc input[aria-invalid=true]{border-color:var(--coral)}
+.fc .btn{margin-top:18px;width:100%;min-height:56px}
+.status{min-height:24px;margin-top:6px;font-size:15.5px}
+.status.ok{color:#2f7a3a}
+.status.bad{color:var(--coral)}
+
+/* footnotes and footer */
+.foot{padding:clamp(56px,7vw,96px) clamp(20px,5vw,72px) 40px;color:var(--ink2);font-size:15px}
+.fb{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:center;padding-top:28px;border-top:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:7px;color:var(--ink);margin-right:auto}
+.brand img{width:30px;height:30px}
+.brand span{font-size:28px}
+.fb a{text-decoration:none;font-weight:500}
+.fb a:hover{text-decoration:underline}
+.small{margin-top:18px;font-size:13.5px;color:var(--ink3);max-width:80ch}
+
+/* Alo in the corner of this page too, rolling in once the photo has gone by */
+.pal{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));z-index:35;display:grid;justify-items:end;gap:10px;pointer-events:none}
+.pal>*{pointer-events:auto}
+.pal-me{width:84px;height:84px;padding:0;border:0;background:none;cursor:pointer;transform:translateX(250px) rotate(340deg);transition:transform 1.2s cubic-bezier(.25,.9,.3,1)}
+.pal.seen .pal-me{transform:none}
+.pal-me .alo{width:100%;height:100%;filter:drop-shadow(0 8px 10px rgb(43 37 32/.3))}
+.pal-me:hover .alo{animation:wiggle .6s var(--ease)}
+@keyframes wiggle{30%{transform:rotate(-10deg)}60%{transform:rotate(7deg)}}
+.pal-say{position:relative;max-width:min(300px,calc(100vw - 32px));padding:14px 40px 15px 16px;border-radius:18px 18px 4px 18px;background:var(--cream);border:1px solid var(--line);box-shadow:0 18px 40px -16px rgb(43 37 32/.45);font-size:16px;line-height:1.45;opacity:0;visibility:hidden;transform:translateY(8px) scale(.94);transform-origin:90% 100%;transition:opacity .3s,transform .45s var(--spring),visibility 0s .45s}
+.pal-say.on{opacity:1;visibility:visible;transform:none;transition:opacity .3s,transform .45s var(--spring),visibility 0s}
+.pal-say a{font-weight:600}
+.pal-x{position:absolute;top:6px;right:6px;width:30px;height:30px;display:grid;place-items:center;border:0;border-radius:50%;background:none;color:var(--ink2);font:300 22px/1 var(--sans);cursor:pointer}
+.pal-x:hover{background:rgb(43 37 32/.07)}
+
+/* reveal on scroll (only with JavaScript, so nothing is ever hidden without it) */
+.js [data-r]{opacity:0;transform:var(--from,translateY(30px));transition:opacity 1s var(--ease) var(--d,0s),transform 1.1s var(--ease) var(--d,0s)}
+.js [data-r].seen{opacity:1;transform:var(--rest,none)}
+.js .warn[data-r]{--from:translateY(30px) rotate(-6deg) scale(.92)}
+.js .warn[data-r].seen{transition:opacity .6s var(--ease) var(--d,0s),transform .9s var(--spring) var(--d,0s)}
+.js .ping[data-r]{--from:translateX(80px) rotate(5deg)}
+
+/* scroll-linked motion, where the browser can run it off the main thread */
+@supports (animation-timeline: view()){
+ .par{overflow:hidden}
+ .par img{scale:1.16;animation:par linear both;animation-timeline:view();animation-range:cover}
+ @keyframes par{from{translate:0 -6%}to{translate:0 6%}}
+ .hf>img{animation:settle 2.8s var(--ease) both,heropar linear both;animation-timeline:auto,scroll(root);animation-range:normal,0 100vh}
+ @keyframes heropar{to{translate:0 12%}}
+ .words>span,.words>em{opacity:.15;animation:lit linear both;animation-timeline:view();animation-range:cover calc(14% + var(--i) * 1.5%) cover calc(22% + var(--i) * 1.5%)}
+ @keyframes lit{to{opacity:1}}
+}
+
+@media (max-width:960px){
+ .pill a:not(.btn){display:none}
+ .cards,.steps{grid-template-columns:minmax(0,1fr)}
+ .card figure{aspect-ratio:4/3}
+ .card figure.ui{aspect-ratio:auto;padding:32px 24px}
+ .step{min-height:0}
+ .dark,.fam,.faq{grid-template-columns:minmax(0,1fr)}
+ .promises{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .hdemo{display:none}
+ .jf{justify-items:center;align-items:end}
+}
+@media (max-width:600px){
+ body{font-size:17px}
+ .logo{top:12px;left:12px}.logo img{width:30px;height:30px}.logo span{font-size:27px}
+ .pill{top:12px;right:12px}
+ .hero{padding:6px;height:max(600px,92svh)}
+ .hf{border-radius:18px}
+ .hf>img{object-position:30% 50%}
+ .hcopy{bottom:150px}
+ .hbar{flex-direction:column;align-items:stretch;gap:12px}
+ .hbar .mono{font-size:11.5px}
+ .hbar .btn.line{display:none}
+ .hbar .btn{width:100%}
+ .promises{grid-template-columns:minmax(0,1fr)}
+ .join{padding:6px}
+ .jf{padding:14px;min-height:0;padding-top:220px}
+ .pal{display:none}   /* on a phone it would sit on top of the text */
+}
+@media (prefers-reduced-motion:reduce){
+ *,*::before,*::after{animation:none!important;transition:none!important}
+ html{scroll-behavior:auto}
+ .js [data-r],.js .code i{opacity:1;transform:var(--rest,none)}
+ .sun{transform:none}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><!-- mascot:defs --><pattern id="alo-k" width="7" height="6" patternUnits="userSpaceOnUse"><rect width="7" height="6" fill="#d68a2a"/><ellipse cx="1.9" cy="3" rx="1.75" ry="3.3" transform="rotate(-28 1.9 3)" fill="#eda23f"/><ellipse cx="5.1" cy="3" rx="1.75" ry="3.3" transform="rotate(28 5.1 3)" fill="#eda23f"/><ellipse cx="1.6" cy="2.2" rx=".6" ry="1.6" transform="rotate(-28 1.6 2.2)" fill="#f7c574"/><ellipse cx="4.8" cy="2.2" rx=".6" ry="1.6" transform="rotate(28 4.8 2.2)" fill="#f7c574"/></pattern><radialGradient id="alo-sh" cx=".4" cy=".34" r=".72"><stop offset=".55" stop-color="#2b2520" stop-opacity="0"/><stop offset="1" stop-color="#2b2520" stop-opacity=".26"/></radialGradient><radialGradient id="alo-gl" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fffaf2" stop-opacity=".16"/><stop offset="1" stop-color="#fffaf2" stop-opacity="0"/></radialGradient><!-- /mascot:defs --></defs></svg>
+<div class="sun" aria-hidden="true"></div>
+
+<a class="logo" href="#top" aria-label="Alo, back to the top"><img src="img/alo.svg" alt="" width="34" height="34"><span>alo</span></a>
+<nav class="pill" aria-label="Main">
+ <a href="#how">How it works</a><a href="#safety">Safety</a><a href="#faq">Questions</a><a href="/app/">Sign in</a>
+ <a class="btn" href="#join">Join the waitlist</a>
+</nav>
+
+<main id="top">
+<header class="hero">
+ <div class="hf">
+  <img src="img/hands-1600.jpg" srcset="img/hands-900.jpg 900w, img/hands-1600.jpg 1600w, img/hands.jpg 2400w" sizes="100vw" alt="An older woman's hands on a laptop keyboard in warm evening light" width="2400" height="1600" fetchpriority="high">
+  <div class="hshade"></div>
+  <div class="hdemo" aria-hidden="true">
+   <div class="bub pnl ask"><div class="hd"><img src="img/alo.svg" alt=""><b>Alo</b><small class="st">Listening...</small></div><span class="tx"></span></div>
+   <div class="bub pnl conf"><div class="hd"><img src="img/alo-talking.svg" alt=""><b>Shall I do this for you?</b><span>Make the writing bigger: zoom in to 150%.</span></div><small class="hint">You can also just say "yes" or "no".</small><div class="row"><span class="y">Yes, do it</span><span>No, thanks</span></div></div>
+   <div class="bub pnl ans"><div class="hd"><img src="img/alo.svg" alt=""><b>Alo</b><small>Done</small></div><span class="tx">The writing is bigger now. Is that easier to read?</span></div>
+   <div class="pcbtn"><div class="ball"><svg class="alo" viewBox="0 0 120 120"><!-- mascot:parts --><circle class="m-body" cx="62" cy="62" r="44" fill="#eda23f" stroke="#eda23f" stroke-width="5.2" stroke-linecap="round" stroke-dasharray=".01 4.4"/><circle cx="62" cy="62" r="44" fill="url(#alo-k)"/><circle cx="62" cy="62" r="44" fill="url(#alo-sh)"/><ellipse cx="47" cy="40" rx="22" ry="14" fill="url(#alo-gl)"/><g class="m-shut"><path d="M40 61.5q7-8.5 14 0" fill="none" stroke="#2b2520" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M40 61.5q7-8.5 14 0" fill="none" stroke="#6b5a4f" stroke-width="1.06" stroke-linecap="round" stroke-dasharray="1.6 2.2" opacity=".8"/><path d="M70 61.5q7-8.5 14 0" fill="none" stroke="#2b2520" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M70 61.5q7-8.5 14 0" fill="none" stroke="#6b5a4f" stroke-width="1.06" stroke-linecap="round" stroke-dasharray="1.6 2.2" opacity=".8"/></g><g class="m-open"><g class="m-eye"><ellipse cx="47" cy="59" rx="4.8" ry="6" fill="#2b2520"/><path d="M48.2 55.6l1.4 1.6" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></g><g class="m-eye"><ellipse cx="77" cy="59" rx="4.8" ry="6" fill="#2b2520"/><path d="M78.2 55.6l1.4 1.6" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></g></g><ellipse cx="34" cy="71" rx="6.6" ry="4.6" fill="#e66f66"/><ellipse cx="34" cy="71" rx="5" ry="3.1" fill="none" stroke="#c4504a" stroke-width=".9" stroke-dasharray="1.4 1.4"/><ellipse cx="90" cy="71" rx="6.6" ry="4.6" fill="#e66f66"/><ellipse cx="90" cy="71" rx="5" ry="3.1" fill="none" stroke="#c4504a" stroke-width=".9" stroke-dasharray="1.4 1.4"/><g class="m-smile"><path d="M54.5 73q7.5 6.5 15 0" fill="none" stroke="#2b2520" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M54.5 73q7.5 6.5 15 0" fill="none" stroke="#6b5a4f" stroke-width="1.01" stroke-linecap="round" stroke-dasharray="1.6 2.2" opacity=".8"/></g><g class="m-o"><ellipse cx="62" cy="75.5" rx="3.4" ry="4" fill="#2b2520"/></g><g class="m-talk"><path d="M53.5 71h17q0 11.5-8.5 11.5t-8.5-11.5z" fill="#2b2520" stroke="#2b2520" stroke-width="1.6" stroke-linejoin="round"/><path d="M57 79.9q5-3.4 10 0q-1.8 2.6-5 2.6t-5-2.6z" fill="#e66f66"/></g><g class="m-arcs" fill="none" stroke-linecap="round"><g stroke="#fffdf5" stroke-width="6"><path d="M11 55q-3.5 7 0 14"/><path d="M5 49q-5.5 13 0 26"/></g><g stroke="#d68a2a" stroke-width="3" stroke-dasharray="3.2 1.6"><path d="M11 55q-3.5 7 0 14"/><path d="M5 49q-5.5 13 0 26"/></g></g><!-- /mascot:parts --></svg></div><b><span class="s1">Ask Alo</span><span class="s2">Stop</span></b></div>
+  </div>
+  <div class="hcopy">
+   <h1><span class="ln">They ask out loud.</span> <span class="ln"><em>Alo does the fiddly bit.</em></span></h1>
+   <p>A patient little helper that sits in the corner of an older relative's computer.</p>
+  </div>
+  <div class="hbar">
+   <span class="mono">Windows 10 and 11 · Set up in one visit</span>
+   <a class="btn" href="/download/Alo-Setup.exe" download>Download for Windows</a>
+   <a class="mac" href="/download/Alo-Mac.dmg" download>Mac (test version)</a>
+   <a class="btn line" href="#join">Join the waitlist</a>
+  </div>
+ </div>
+</header>
+
+<section class="sec mani" aria-label="Why Alo">
+ <p class="big" data-r>Every family has someone who gets the call when the printer stops working.</p>
+ <p class="big soft" data-r>Meet <em>Alo</em>. It picks up first.</p>
+</section>
+
+<section class="sec pad0" id="how">
+ <div class="in">
+  <div class="head" data-r>
+   <span class="mono">How it works</span>
+   <h2 class="h2">One click, <em>then they just talk.</em></h2>
+  </div>
+  <div class="cards">
+   <div class="card" data-r>
+    <figure class="par"><img src="img/desk.jpg" alt="An older man at his laptop at home, his wife beside him" loading="lazy" width="1600" height="900" style="object-position:54% 50%"></figure>
+    <h3>They ask out loud</h3>
+    <p>They say “Hey Alo”, or click it, and ask. Ums and pauses are fine. Their words turn into text on their own PC.</p>
+   </div>
+   <div class="card" data-r style="--d:.12s">
+    <figure class="par"><img src="img/grandad.jpg" alt="An older man smiling at his laptop by a sunny window" loading="lazy" width="1600" height="1067" style="object-position:22% 50%"></figure>
+    <h3>It shows them where</h3>
+    <p>It reads the answer out and points to the button to press.</p>
+   </div>
+   <div class="card" data-r style="--d:.24s">
+    <figure class="ui"><div class="uiw">
+     <div class="pnl conf"><div class="hd"><img src="img/alo-talking.svg" alt=""><b>Shall I do this for you?</b><span>Make everything bigger: change Scale to 125%.</span></div><div class="row"><span>Yes, do it</span><span>No, thanks</span></div></div>
+     <div class="pcbtn"><div class="ball idle-bob"><img src="img/alo.svg" alt=""></div><b>Ask Alo</b></div>
+    </div></figure>
+    <h3>It asks, then does it</h3>
+    <p>For fiddly jobs it asks once, then does every step while they watch.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="sec pad0" aria-labelledby="scam-h">
+ <div class="dark">
+  <div data-r>
+   <span class="mono">Scam watch</span>
+   <h2 class="h2" id="scam-h">It spots scams, <em>and says so out loud.</em></h2>
+   <p class="lede">About once a minute it checks the screen for fake virus warnings and prize pop-ups. It tells them it's not real, and you get a message on your phone.</p>
+  </div>
+  <div class="stackc" aria-hidden="true">
+   <div class="warn" data-r style="--d:.15s"><div class="hd"><img src="img/alo-worried.svg" alt=""><b>Careful: this looks like a scam</b><span>A fake virus warning. It's not real. Don't call any phone numbers, pay anything or let anyone onto your computer. I've sent Sam a message.</span></div><span class="go">OK, I understand</span></div>
+   <div class="ping" data-r style="--d:.75s"><img src="img/alo.svg" alt=""><small>Alo · now</small><b>Possible scam on Mum's PC</b><span>A fake virus warning. She was told it's not real.</span></div>
+  </div>
+ </div>
+</section>
+
+<section class="sec pad0" aria-labelledby="fam-h">
+ <div class="in fam">
+  <figure class="par" data-r><img src="img/garden.jpg" alt="A grandmother in her garden, smiling on the phone, with her laptop open" loading="lazy" width="1600" height="1065" style="object-position:56% 50%"></figure>
+  <div data-r style="--d:.12s">
+   <span class="mono">The family app</span>
+   <h2 class="h2" id="fam-h">You see what they asked, <em>and you can step in.</em></h2>
+   <p class="lede">It runs in your phone's browser. It shows what they asked, and sends scam alerts.</p>
+   <ol class="nums">
+    <li><span class="mono">01</span>Press Connect to see their screen and help.</li>
+    <li><span class="mono">02</span>Add as many family helpers as you like.</li>
+    <li><span class="mono">03</span>Set a daily spending cap for each PC.</li>
+   </ol>
+  </div>
+ </div>
+</section>
+
+<section class="sec pad0" id="safety">
+ <div class="in">
+  <div class="head" data-r>
+   <span class="mono">Safety</span>
+   <h2 class="h2">Careful, <em>even when they're not.</em></h2>
+  </div>
+  <div class="promises">
+   <div data-r><span class="mono">Asks first</span><p>It says what it will do, then waits for one yes for the whole job. Risky clicks always need the Yes button.</p></div>
+   <div data-r style="--d:.1s"><span class="mono">Hands off passwords and money</span><p>It shows them where, and they type. It never presses the button that pays, or lets a stranger in.</p></div>
+   <div data-r style="--d:.2s"><span class="mono">Screens aren't saved</span><p>Each picture is used once to answer, and the server doesn't keep it.</p></div>
+   <div data-r style="--d:.3s"><span class="mono">Their voice stays home</span><p>Speech turns into text on their PC. Only the words are sent.</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="sec pad0" id="setup">
+ <div class="in">
+  <div class="head" data-r>
+   <span class="mono">Setup</span>
+   <h2 class="h2">Set up <em>in one visit.</em></h2>
+  </div>
+  <div class="steps">
+   <div class="step" data-r><span class="mono">01</span><h3>Run the installer</h3><p>They click Yes once. It starts with Windows from then on. <a href="/download/Alo-Setup.exe" download>Download Alo for Windows</a>.</p><div class="yes" aria-hidden="true"><span>Yes</span><span>No</span></div></div>
+   <div class="step" data-r style="--d:.12s"><span class="mono">02</span><h3>Add their PC in the family app</h3><p>Type in the six-digit code from their screen.</p><div class="code" aria-hidden="true"><i style="--n:0">6</i><i style="--n:1">6</i><i style="--n:2">1</i> <i style="--n:3">8</i><i style="--n:4">4</i><i style="--n:5">0</i></div></div>
+   <div class="step" data-r style="--d:.24s"><span class="mono">03</span><h3>Ask the first question together</h3><p>So they've heard it work.</p><div class="ask" aria-hidden="true"><img src="img/alo.svg" alt="" class="idle-bob"><span>How do I make the writing bigger?</span></div></div>
+  </div>
+ </div>
+</section>
+
+<section class="sec pad0" id="faq">
+ <div class="in faq">
+  <div data-r>
+   <span class="mono">Questions</span>
+   <h2 class="h2" style="margin-top:18px">Anything <em>else?</em></h2>
+   <p class="lede">Something we haven't answered? <a href="#join">Join the waitlist</a> and we'll write to you.</p>
+  </div>
+  <div class="qs" data-r style="--d:.1s">
+   <details><summary>Does it work on a Mac or an iPad?<i aria-hidden="true">+</i></summary><p>On a Mac, yes, as a test version for now (macOS 11 or newer). The first time, open it, then go to System Settings, Privacy &amp; Security and click Open Anyway, and let it use the screen, the microphone and Accessibility when it asks. Not on an iPad. The family app runs in your phone's browser.</p></details>
+   <details><summary>What does Alo see?<i aria-hidden="true">+</i></summary><p>The screen, when they ask Alo something, and about once a minute for the scam check, which you can switch off. Question pictures go to Claude, the AI that answers; scam check pictures go to a small scam-spotting model that keeps nothing. Alo's server doesn't save either. <a href="/privacy.html">More on privacy</a>.</p></details>
+   <details><summary>Will it click or type for them?<i aria-hidden="true">+</i></summary><p>Yes, anything a person at the keyboard could do, after they say yes to the job. You can turn asking off for small jobs. Risky clicks always need the Yes button, and it won't type passwords or press the button that pays. It can install a program if they ask, after a yes.</p></details>
+   <details><summary>What if it gets something wrong?<i aria-hidden="true">+</i></summary><p>It can. They can press Call Sam, and you can connect to their screen from the family app.</p></details>
+   <details><summary>Does it speak Chinese?<i aria-hidden="true">+</i></summary><p>Yes, Mandarin. You choose English, 中文, or whichever they speak, and Alo answers in the same language. They can say “嘿，阿洛” to wake it.</p></details>
+   <details><summary>What does it cost?<i aria-hidden="true">+</i></summary><p>$10 a month per family, for one PC.</p></details>
+  </div>
+ </div>
+</section>
+
+<section class="join" id="join">
+ <div class="jf">
+  <img src="img/room.jpg" alt="A quiet dining room with afternoon sun on the floor" loading="lazy" width="2200" height="1467">
+  <form class="fc" id="join-form" novalidate data-r>
+   <h2>Put their PC <em>on the waitlist.</em></h2>
+   <p>$10 a month per family. We'll email you when there's a place.</p>
+   <label for="email">Your email</label>
+   <input id="email" name="email" type="email" autocomplete="email" inputmode="email" required aria-describedby="join-status">
+   <label for="who">Who would use it</label>
+   <select id="who" name="who"><option>My mum or dad</option><option>A grandparent</option><option>Another relative or friend</option><option>Someone I care for at work</option><option>Me</option></select>
+   <label for="computer">Their computer</label>
+   <select id="computer" name="computer"><option>Windows laptop or desktop</option><option>Mac</option><option>iPad or tablet</option><option>Not sure</option></select>
+   <button class="btn" id="join-btn" type="submit">Save my place</button>
+   <p class="status" id="join-status" role="status" aria-live="polite"></p>
+  </form>
+ </div>
+</section>
+</main>
+
+<footer class="foot">
+ <div class="fb">
+  <span class="brand"><img src="img/alo.svg" alt=""><span>alo</span></span>
+  <a href="#how">How it works</a><a href="#safety">Safety</a><a href="#faq">Questions</a><a href="/app/">Family app sign-in</a>
+ </div>
+ <p class="small"><a href="/privacy.html">Privacy</a>. © 2026 Alo. Alo isn't made by Microsoft or Apple. Windows is a trademark of Microsoft, and Mac of Apple. Remote help uses RustDesk, open-source software under the AGPL-3.0 licence. Photos from Unsplash.</p>
+</footer>
+
+<div class="pal">
+ <div class="pal-say" id="pal-say" role="status"><p>Hi, I'm Alo. On their PC I sit in the corner like this. They say “Hey Alo” and ask. <a href="#join">Join the waitlist</a></p><button class="pal-x" type="button" aria-label="Close">×</button></div>
+ <button class="pal-me" type="button" aria-label="Say hello to Alo" aria-controls="pal-say" aria-expanded="false"><svg class="alo" viewBox="0 0 120 120"><!-- mascot:parts --><circle class="m-body" cx="62" cy="62" r="44" fill="#eda23f" stroke="#eda23f" stroke-width="5.2" stroke-linecap="round" stroke-dasharray=".01 4.4"/><circle cx="62" cy="62" r="44" fill="url(#alo-k)"/><circle cx="62" cy="62" r="44" fill="url(#alo-sh)"/><ellipse cx="47" cy="40" rx="22" ry="14" fill="url(#alo-gl)"/><g class="m-shut"><path d="M40 61.5q7-8.5 14 0" fill="none" stroke="#2b2520" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M40 61.5q7-8.5 14 0" fill="none" stroke="#6b5a4f" stroke-width="1.06" stroke-linecap="round" stroke-dasharray="1.6 2.2" opacity=".8"/><path d="M70 61.5q7-8.5 14 0" fill="none" stroke="#2b2520" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M70 61.5q7-8.5 14 0" fill="none" stroke="#6b5a4f" stroke-width="1.06" stroke-linecap="round" stroke-dasharray="1.6 2.2" opacity=".8"/></g><g class="m-open"><g class="m-eye"><ellipse cx="47" cy="59" rx="4.8" ry="6" fill="#2b2520"/><path d="M48.2 55.6l1.4 1.6" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></g><g class="m-eye"><ellipse cx="77" cy="59" rx="4.8" ry="6" fill="#2b2520"/><path d="M78.2 55.6l1.4 1.6" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></g></g><ellipse cx="34" cy="71" rx="6.6" ry="4.6" fill="#e66f66"/><ellipse cx="34" cy="71" rx="5" ry="3.1" fill="none" stroke="#c4504a" stroke-width=".9" stroke-dasharray="1.4 1.4"/><ellipse cx="90" cy="71" rx="6.6" ry="4.6" fill="#e66f66"/><ellipse cx="90" cy="71" rx="5" ry="3.1" fill="none" stroke="#c4504a" stroke-width=".9" stroke-dasharray="1.4 1.4"/><g class="m-smile"><path d="M54.5 73q7.5 6.5 15 0" fill="none" stroke="#2b2520" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M54.5 73q7.5 6.5 15 0" fill="none" stroke="#6b5a4f" stroke-width="1.01" stroke-linecap="round" stroke-dasharray="1.6 2.2" opacity=".8"/></g><g class="m-o"><ellipse cx="62" cy="75.5" rx="3.4" ry="4" fill="#2b2520"/></g><g class="m-talk"><path d="M53.5 71h17q0 11.5-8.5 11.5t-8.5-11.5z" fill="#2b2520" stroke="#2b2520" stroke-width="1.6" stroke-linejoin="round"/><path d="M57 79.9q5-3.4 10 0q-1.8 2.6-5 2.6t-5-2.6z" fill="#e66f66"/></g><g class="m-arcs" fill="none" stroke-linecap="round"><g stroke="#fffdf5" stroke-width="6"><path d="M11 55q-3.5 7 0 14"/><path d="M5 49q-5.5 13 0 26"/></g><g stroke="#d68a2a" stroke-width="3" stroke-dasharray="3.2 1.6"><path d="M11 55q-3.5 7 0 14"/><path d="M5 49q-5.5 13 0 26"/></g></g><!-- /mascot:parts --></svg></button>
+</div>
+
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+
+// the opening lines light up word by word as they scroll through, where the browser can do it smoothly
+if(!still&&CSS.supports('animation-timeline: view()')){
+ $$('.mani .big').forEach(p=>{
+  const parts=[];
+  p.childNodes.forEach(n=>{
+   if(n.nodeType===3)n.textContent.split(/(\s+)/).forEach(w=>{if(!w)return;if(/^\s+$/.test(w))parts.push(document.createTextNode(w));else{const s=document.createElement('span');s.textContent=w;parts.push(s)}});
+   else parts.push(n);
+  });
+  p.replaceChildren(...parts);
+  [...p.children].forEach((c,i)=>c.style.setProperty('--i',i));
+  p.classList.add('words');p.removeAttribute('data-r');
+ });
+}
+
+// reveal on scroll
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('seen');io.unobserve(e.target)}}),{rootMargin:'0px 0px -8% 0px',threshold:.12});
+$$('[data-r],.code,.yes').forEach(el=>io.observe(el));
+
+// the hero's conversation, as it happens on their PC: she asks, Alo offers, she says yes, it's done (once)
+const demo=$('.hdemo');
+if(demo&&getComputedStyle(demo).display!=='none'){
+ const btn=$('.pcbtn',demo), face=$('.alo',demo), ask=$('.ask',demo), st=$('.ask .st',demo), tx=$('.ask .tx',demo), conf=$('.conf',demo), yes=$('.conf .y',demo), ans=$('.ans',demo);
+ const set=f=>face.setAttribute('class','alo '+f);
+ const show=(b,on)=>b.classList.toggle('on',on);
+ const hero=$('.hero');
+ if(still){show(conf,true)}
+ else{
+  let seen=true;
+  new IntersectionObserver(([e])=>{seen=e.isIntersecting}).observe(demo);
+  const until=async()=>{while(!seen||document.hidden)await wait(400)};
+  (async()=>{
+   await wait(1400);
+   await until();
+   btn.classList.add('tap');await wait(160);btn.classList.remove('tap');
+   btn.classList.add('busy');set('listen');st.textContent='Listening...';tx.textContent='';show(ask,true);await wait(350);
+   let heard='';
+   for(const w of 'Um, how do I make the writing bigger?'.split(' ')){heard+=(heard?' ':'')+w;tx.textContent=`“${heard}”`;await wait(150+Math.random()*140)}
+   await wait(500);set('');st.textContent='Looking at your screen...';await wait(1000);
+   set('talk');show(ask,false);show(conf,true);await wait(1500);set('');btn.classList.remove('busy');
+   await wait(1100);yes.classList.add('down');await wait(260);yes.classList.remove('down');
+   show(conf,false);btn.classList.add('hop');await wait(350);hero.classList.add('zoomed');await wait(450);btn.classList.remove('hop');
+   set('talk');show(ans,true);await wait(1500);set('');   // plays once, then stays: big writing, Alo smiling
+  })();
+ }
+}
+
+// Alo in this page's corner: rolls in after the photo, rolls away at the form so it never covers it
+const pal=$('.pal'), me=$('.pal-me'), say=$('#pal-say'), palFace=$('.alo',me);
+let greeted=false, shut=false, pastHero=false, atForm=false;
+const talk=ms=>{palFace.setAttribute('class','alo talk');setTimeout(()=>palFace.setAttribute('class','alo'),ms)};
+const bubble=on=>{say.classList.toggle('on',on);me.setAttribute('aria-expanded',on)};
+const place=()=>{
+ const show=pastHero&&!atForm;
+ pal.classList.toggle('seen',show);
+ if(!show)bubble(false);
+ if(show&&!greeted&&!shut&&innerWidth>=900){
+  greeted=true;
+  setTimeout(()=>{if(pal.classList.contains('seen')&&!shut){bubble(true);if(!still)talk(1600);setTimeout(()=>bubble(false),7000)}},1400);
+ }
+};
+new IntersectionObserver(([e])=>{pastHero=!e.isIntersecting;place()},{threshold:.15}).observe($('.hero'));
+new IntersectionObserver(([e])=>{atForm=e.isIntersecting;place()},{threshold:.2}).observe($('#join'));
+me.addEventListener('click',()=>{const on=!say.classList.contains('on');bubble(on);if(on&&!still)talk(1400)});
+$('.pal-x').addEventListener('click',()=>{shut=true;bubble(false);me.focus()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&say.classList.contains('on'))bubble(false)});
+
+// waitlist
+const form=$('#join-form'),email=$('#email'),out=$('#join-status'),sendBtn=$('#join-btn');
+const status=(t,c)=>{out.textContent=t;out.className='status '+(c||'')};
+form.addEventListener('submit',async e=>{
+ e.preventDefault();
+ const v=email.value.trim();
+ if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)){email.setAttribute('aria-invalid','true');status('Write an email address with an @, like name@example.com.','bad');email.focus();return}
+ email.removeAttribute('aria-invalid');sendBtn.disabled=true;status('Sending...');
+ try{
+  const r=await fetch('/api/waitlist',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:v,who:$('#who').value,computer:$('#computer').value})});
+  if(r.ok){status("You're on the waitlist. We'll email you when your place opens.",'ok');form.reset()}
+  else if(r.status===429)status('Too many tries from here. Wait an hour, then try again.','bad');
+  else if(r.status===400)status('That email address looks wrong. Check it and try again.','bad');
+  else throw new Error(r.status);
+ }catch{status("That didn't send. Check your connection and try again.",'bad')}
+ sendBtn.disabled=false;
+});
+}
+</script>
+</body>
+</html>

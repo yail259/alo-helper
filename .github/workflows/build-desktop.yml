@@ -1,0 +1,81 @@
+# Builds the new Tauri Alo (desktop/) for Windows. Manual only until it replaces the Python build;
+# tick "publish" to put it behind the site's download button and the update channel.
+name: Build Alo desktop (Tauri)
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: "Publish to the site and update channel"
+        type: boolean
+        default: false
+
+jobs:
+  build:
+    runs-on: windows-latest
+    env:
+      ALO_SERVER_URL: ${{ vars.HELPER_SERVER_URL }}
+      ALO_UPLOAD_TOKEN: ${{ secrets.ALO_UPLOAD_TOKEN }}
+      VERSION: 0.2.${{ github.run_number }}
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: desktop/pnpm-lock.yaml
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: desktop/src-tauri
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Cache models
+        uses: actions/cache@v4
+        with:
+          path: desktop/src-tauri/models
+          key: alo-models-v1-${{ hashFiles('desktop/scripts/models.py') }}
+      - name: Fetch models
+        run: |
+          pip install onnx
+          python scripts/models.py
+      - name: Fetch RustDesk (remote help)
+        shell: pwsh
+        run: |
+          $v = "1.5.5"
+          Invoke-WebRequest "https://github.com/rustdesk/rustdesk/releases/download/$v/rustdesk-$v-x86_64.msi" -OutFile src-tauri/rustdesk/rustdesk.msi
+          Invoke-WebRequest "https://raw.githubusercontent.com/rustdesk/rustdesk/$v/LICENCE" -OutFile src-tauri/rustdesk/RUSTDESK-LICENSE.txt
+          Add-Content src-tauri/rustdesk/RUSTDESK-LICENSE.txt "`n`nRustDesk $v is included unmodified. Source: https://github.com/rustdesk/rustdesk/tree/$v"
+      - run: pnpm install --frozen-lockfile
+      - name: Tests
+        working-directory: desktop/src-tauri
+        run: cargo test --lib --release
+      - name: Build
+        shell: pwsh
+        run: |
+          # a file: pwsh strips the quotes from inline JSON passed to native programs
+          @{ version = $env:VERSION } | ConvertTo-Json | Set-Content -Encoding utf8NoBOM src-tauri/version.ci.json
+          pnpm tauri build --config src-tauri/version.ci.json
+      - name: Collect installer
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force ../dist | Out-Null
+          $exe = Get-ChildItem src-tauri/target/release/bundle/nsis/*.exe | Select-Object -First 1
+          Copy-Item $exe.FullName ../dist/Alo-Setup.exe
+          Copy-Item $exe.FullName ../dist/Alo-Update.exe
+      - uses: actions/upload-artifact@v4
+        continue-on-error: true   # a full artifact quota must not stop the release below
+        with:
+          name: Alo-Desktop-Setup
+          path: dist/Alo-Setup.exe
+          retention-days: 3   # the repo's artifact storage is small; the site keeps released installers
+      - name: Publish to the site
+        if: ${{ inputs.publish && env.ALO_UPLOAD_TOKEN != '' }}
+        working-directory: .
+        run: python installer/publish.py "${{ env.VERSION }}" dist nsis

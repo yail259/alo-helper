@@ -1,0 +1,134 @@
+# Builds Alo for macOS (one app for Apple silicon and Intel). Manual; tick "publish" to put it behind the site's Mac download.
+name: Build Alo for Mac
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: "Publish to the site and update channel"
+        type: boolean
+        default: false
+
+jobs:
+  build:
+    runs-on: macos-latest
+    env:
+      ALO_SERVER_URL: ${{ vars.HELPER_SERVER_URL }}
+      ALO_UPLOAD_TOKEN: ${{ secrets.ALO_UPLOAD_TOKEN }}
+      VERSION: 0.3.${{ github.run_number }}
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: desktop/pnpm-lock.yaml
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin,x86_64-apple-darwin
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: desktop/src-tauri
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Cache models
+        uses: actions/cache@v4
+        with:
+          path: desktop/src-tauri/models
+          key: alo-models-v1-${{ hashFiles('desktop/scripts/models.py') }}
+      - name: Fetch models
+        run: |
+          pip install onnx
+          python scripts/models.py
+      - run: pnpm install --frozen-lockfile
+      - name: Tests
+        working-directory: desktop/src-tauri
+        run: |
+          # the cache can bring back sherpa's build output without the library it downloaded
+          rm -rf target/sherpa-onnx-prebuilt
+          cargo clean -p sherpa-onnx-sys --release
+          cargo test --lib --release
+      - name: Build
+        run: |
+          echo "{\"version\": \"$VERSION\"}" > src-tauri/version.ci.json
+          # each Mac kind gets its own voice library: drop any copy the cache brought back empty
+          rm -rf src-tauri/target/*-apple-darwin/sherpa-onnx-prebuilt
+          for t in aarch64-apple-darwin x86_64-apple-darwin; do
+            (cd src-tauri && cargo clean -p sherpa-onnx-sys --release --target $t)
+          done
+          pnpm tauri build --target universal-apple-darwin --config src-tauri/version.ci.json
+          lipo -archs src-tauri/target/universal-apple-darwin/release/bundle/macos/Alo.app/Contents/MacOS/Alo
+      - name: Alo's hands, ears and help key on this Mac
+        working-directory: desktop/src-tauri
+        run: cargo test --lib --release -- --ignored live_ --nocapture
+      - name: Smoke test (start the app, read its log)
+        run: |
+          D="$RUNNER_TEMP/alodata"; mkdir -p "$D" ../dist
+          # a saved (dummy) device key: with the server unreachable Alo starts on saved settings,
+          # so the voice models, microphone and face all start up
+          printf 'smoke-test-device-key-not-real-0000' > "$D/device.key"
+          # a dead server address: the test copy must not register as a real computer
+          plutil -p src-tauri/target/universal-apple-darwin/release/bundle/macos/Alo.app/Contents/Info.plist | grep -E "LSUIElement|Microphone|CFBundleShortVersion" || true
+          HELPER_SERVER_URL=http://127.0.0.1:9 ALO_DATA_DIR="$D" ALO_SHOW_IN_CAPTURE=1 \
+            src-tauri/target/universal-apple-darwin/release/bundle/macos/Alo.app/Contents/MacOS/Alo > "$RUNNER_TEMP/alo-out.txt" 2>&1 &
+          PID=$!
+          sleep 75
+          screencapture -x ../dist/smoke.png || true
+          kill $PID || true
+          sleep 2
+          cp "$D/helper-debug.log" ../dist/smoke-log.txt || true
+          cat ../dist/smoke-log.txt || true
+          tail -20 "$RUNNER_TEMP/alo-out.txt" || true
+          # artifact storage may be full: the screenshot also goes into the log (small, base64, short lines)
+          if [ -f ../dist/smoke.png ]; then
+            sips -Z 1000 ../dist/smoke.png --out "$RUNNER_TEMP/small.png" >/dev/null
+            echo "SMOKE-PNG-BEGIN"; base64 -i "$RUNNER_TEMP/small.png" | fold -w 2000; echo "SMOKE-PNG-END"
+          fi
+          grep -q "starting" ../dist/smoke-log.txt
+          ! grep -qi "panicked" ../dist/smoke-log.txt "$RUNNER_TEMP/alo-out.txt"
+      - name: The Intel half starts too (under Rosetta)
+        run: |
+          if ! arch -x86_64 /usr/bin/true 2>/dev/null; then echo "no Rosetta on this machine: skipped"; exit 0; fi
+          D="$RUNNER_TEMP/alodata-intel"; mkdir -p "$D"
+          printf 'smoke-test-device-key-not-real-0000' > "$D/device.key"
+          HELPER_SERVER_URL=http://127.0.0.1:9 ALO_DATA_DIR="$D" \
+            arch -x86_64 src-tauri/target/universal-apple-darwin/release/bundle/macos/Alo.app/Contents/MacOS/Alo > "$RUNNER_TEMP/alo-intel.txt" 2>&1 &
+          PID=$!
+          sleep 60
+          kill $PID || true
+          sleep 2
+          grep -E "starting|permissions|recogniser|login item|panicked" "$D/helper-debug.log" || true
+          tail -5 "$RUNNER_TEMP/alo-intel.txt" || true
+          grep -q "speech recogniser ready" "$D/helper-debug.log"
+          ! grep -qi "panicked" "$D/helper-debug.log" "$RUNNER_TEMP/alo-intel.txt"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        continue-on-error: true
+        with:
+          name: Alo-Mac-smoke
+          path: |
+            dist/smoke.png
+            dist/smoke-log.txt
+          retention-days: 3
+      - name: Collect
+        run: |
+          mkdir -p ../dist
+          cp src-tauri/target/universal-apple-darwin/release/bundle/dmg/*.dmg ../dist/Alo-Mac.dmg
+          tar -C src-tauri/target/universal-apple-darwin/release/bundle/macos -czf ../dist/Alo-Mac.app.tar.gz Alo.app
+          ls -la ../dist
+      - uses: actions/upload-artifact@v4
+        continue-on-error: true
+        with:
+          name: Alo-Mac
+          path: dist/Alo-Mac.dmg
+          retention-days: 3
+      - name: Publish to the site
+        if: ${{ inputs.publish && env.ALO_UPLOAD_TOKEN != '' }}
+        working-directory: .
+        run: python installer/publish.py "${{ env.VERSION }}" dist mac

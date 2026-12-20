@@ -1,0 +1,163 @@
+{
+  "cover": {
+    "headline": {
+      "en": "This is a fake warning. Your computer is fine.",
+      "zh": "这是假的警告，您的电脑没事。"
+    },
+    "line": {
+      "en": "Don't call any number on it, and don't let anyone into your computer.",
+      "zh": "上面的电话一个都别打，也别让任何人远程进您的电脑。"
+    },
+    "close": {
+      "en": "Close this page for me",
+      "zh": "帮我关掉这个网页"
+    },
+    "call": {
+      "en": "Call {helper}",
+      "zh": "给{helper}打电话"
+    },
+    "dismiss": {
+      "en": "It's fine, show me the screen",
+      "zh": "没事，让我看看屏幕"
+    }
+  },
+  "tour_steps": [
+    {
+      "face": "idle",
+      "title": {
+        "en": "Hello! I'm Alo.",
+        "zh": "您好！我是阿洛。"
+      },
+      "text": {
+        "en": "I live in the corner of your screen. I can see what's on it, explain it, and help you do things.",
+        "zh": "我住在屏幕的角落里。我能看到屏幕上的东西，给您讲解，还能帮您做事。"
+      }
+    },
+    {
+      "face": "listening",
+      "title": {
+        "en": "Ask me anything",
+        "zh": "有问题就问我"
+      },
+      "text": {
+        "en": "Click me, or say “Hey Alo”, then ask. For example: “How do I make the writing bigger?”",
+        "zh": "点一下我，或者说“嘿，阿洛”，然后提问。比如：“怎么把字变大？”"
+      }
+    },
+    {
+      "face": "talking",
+      "title": {
+        "en": "I always ask first",
+        "zh": "我做事前一定先问"
+      },
+      "text": {
+        "en": "Before I click or type anything for you, I'll ask. Say “stop” any time and I'll stop.",
+        "zh": "帮您点或打字之前，我都会先问您。随时说“停”，我就停下来。"
+      }
+    },
+    {
+      "face": "idle",
+      "title": {
+        "en": "Right-click me for settings",
+        "zh": "右键点我可以打开设置"
+      },
+      "text": {
+        "en": "You can move me, make the text bigger, or change how I sound. Shall we check I can hear you?",
+        "zh": "可以移动我、把字变大，或者改我的声音。要不要试试我能不能听到您？"
+      }
+    }
+  ],
+  "help_keys": [
+    {
+      "value": "off",
+      "en": "Off",
+      "zh": "关闭",
+      "mac": true
+    },
+    {
+      "value": "rctrl",
+      "en": "Right Ctrl (hold to talk)",
+      "zh": "右边的 Ctrl（按住说话）",
+      "en_mac": "Right Option key (hold to talk)",
+      "zh_mac": "右边的 Option 键（按住说话）",
+      "mac": true
+    },
+    {
+      "value": "f9",
+      "en": "F9",
+      "zh": "F9",
+      "mac": true
+    },
+    {
+      "value": "f8",
+      "en": "F8",
+      "zh": "F8",
+      "mac": true
+    },
+    {
+      "value": "pause",
+      "en": "Pause key",
+      "zh": "Pause 键",
+      "mac": false
+    },
+    {
+      "value": "media",
+      "en": "Play/Pause button (or a Bluetooth help button)",
+      "zh": "播放/暂停键（或蓝牙求助按钮）",
+      "mac": false
+    }
+  ],
+  "languages": [
+    {
+      "value": "en",
+      "en": "English",
+      "zh": "English"
+    },
+    {
+      "value": "zh",
+      "en": "中文 (普通话)",
+      "zh": "中文（普通话）"
+    },
+    {
+      "value": "auto",
+      "en": "Whichever I speak",
+      "zh": "我说哪种就用哪种"
+    }
+  ],
+  "page_keys": {
+    "hearing": [
+      "mic_device",
+      "wake_word",
+      "end_pause",
+      "help_key",
+      "interrupt",
+      "quiet_hours"
+    ],
+    "speaking": [
+      "speaker_device",
+      "speech_speed",
+      "alo_volume",
+      "sentence_gap",
+      "chimes",
+      "auto_volume",
+      "night_quieter"
+    ],
+    "looks": [
+      "font_size"
+    ]
+  },
+  "months": [
+    "Jan",
+    "Feb",
+    "Mar",
+    "Apr",
+    "May",
+    "Jun",
+    "Jul",
+    "Aug",
+    "Sep",
+    "Oct",
+    "Nov",
+    "Dec"
+  ]
+}

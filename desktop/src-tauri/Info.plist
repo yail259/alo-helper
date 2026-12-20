@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>LSUIElement</key>
+  <true/>
+  <key>NSMicrophoneUsageDescription</key>
+  <string>Alo listens when you say "Alo" or hold the help key, so you can ask for help out loud.</string>
+  <key>NSAppleEventsUsageDescription</key>
+  <string>Alo opens settings and apps for you when you ask.</string>
+</dict>
+</plist>

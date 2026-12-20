@@ -1,0 +1,1118 @@
+{
+ "words": {
+  "alo": {
+   "en": "Alo",
+   "zh": "阿洛"
+  },
+  "ask_alo": {
+   "en": "Ask Alo",
+   "zh": "问阿洛"
+  },
+  "stop": {
+   "en": "Stop",
+   "zh": "停下"
+  },
+  "done_talking": {
+   "en": "Done",
+   "zh": "说完了"
+  },
+  "tooltip": {
+   "en": "Click Alo, or say “Hey Alo”, to ask for help",
+   "zh": "点一下阿洛，或者说“嘿，阿洛”，就可以提问"
+  },
+  "type_here": {
+   "en": "Or type your question here...",
+   "zh": "也可以在这里打字提问..."
+  },
+  "ask": {
+   "en": "Ask",
+   "zh": "提问"
+  },
+  "again": {
+   "en": "Say it again",
+   "zh": "再说一遍"
+  },
+  "call": {
+   "en": "Call {helper}",
+   "zh": "找{helper}"
+  },
+  "close": {
+   "en": "Close",
+   "zh": "关闭"
+  },
+  "greet": {
+   "en": "Yes? What can I help with?",
+   "zh": "我在。要帮您做什么？"
+  },
+  "greet_panel": {
+   "en": "Yes? What can I help with?\nTell me, or type below.",
+   "zh": "我在。要帮您做什么？\n直接说，或者在下面打字。"
+  },
+  "listening": {
+   "en": "Listening...",
+   "zh": "在听..."
+  },
+  "looking": {
+   "en": "Looking at your screen…",
+   "zh": "正在看您的屏幕……"
+  },
+  "stopped": {
+   "en": "Stopped.",
+   "zh": "停下了。"
+  },
+  "stopped_say": {
+   "en": "Okay, I've stopped.",
+   "zh": "好的，我停下了。"
+  },
+  "still_listening": {
+   "en": "Still listening, if there's anything else...",
+   "zh": "我还在听，还有别的吗……"
+  },
+  "listening_now": {
+   "en": "Listening... go ahead.",
+   "zh": "我在听，您说吧……"
+  },
+  "you_said": {
+   "en": "“{q}”",
+   "zh": "“{q}”"
+  },
+  "ask_another": {
+   "en": "Ask another",
+   "zh": "再问一个"
+  },
+  "pill_listen": {
+   "en": "Listening",
+   "zh": "在听"
+  },
+  "pill_hold": {
+   "en": "Listening · let go when done",
+   "zh": "在听 · 说完松开"
+  },
+  "pill_think": {
+   "en": "Thinking",
+   "zh": "想一想"
+  },
+  "did_you_say": {
+   "en": "I'm not sure I heard that right. Did you say: {q}?",
+   "zh": "我不太确定听清了。您是说：{q}？"
+  },
+  "say_again": {
+   "en": "Sorry. Please tell me again.",
+   "zh": "不好意思，请再说一遍。"
+  },
+  "pardon_words": {
+   "en": "pardon|what|sorry\\?|say (?:that|it) again|come again|repeat that|i didn't (?:hear|catch) (?:that|you)",
+   "zh": "什么|再说一遍|没听清|你说什么|啥"
+  },
+  "working_1": {
+   "en": "Still working on it.",
+   "zh": "还在弄，请稍等。"
+  },
+  "working_2": {
+   "en": "Nearly there.",
+   "zh": "快好了。"
+  },
+  "working_3": {
+   "en": "Just a moment more.",
+   "zh": "再等一下下。"
+  },
+  "mic_silent": {
+   "en": "I can't hear anything from the microphone. Is it plugged in and switched on?",
+   "zh": "我听不到麦克风的声音。请看看麦克风有没有插好、打开。"
+  },
+  "no_mic": {
+   "en": "I can't find a microphone. You can still type to me below.",
+   "zh": "我找不到麦克风。您还可以在下面打字问我。"
+  },
+  "mic_unmuted": {
+   "en": "Your microphone was muted, so I turned it on.",
+   "zh": "您的麦克风被静音了，我把它打开了。"
+  },
+  "mic_muted": {
+   "en": "Your microphone is muted, so I can't hear you.",
+   "zh": "您的麦克风静音了，我听不到您说话。"
+  },
+  "sound_fixed": {
+   "en": "Your sound was off, so I turned it up so you can hear me.",
+   "zh": "电脑的声音关了，我把它调大了，这样您能听到我。"
+  },
+  "sound_off": {
+   "en": "Your computer's sound is off, so you won't hear me. Click the speaker by the clock to turn it on.",
+   "zh": "电脑的声音关了，您听不到我说话。请点时钟旁边的小喇叭打开声音。"
+  },
+  "sound_off_mac": {
+   "en": "Your computer's sound is off, so you won't hear me. Click the speaker at the top right of the screen to turn it on.",
+   "zh": "电脑的声音关了，您听不到我说话。请点屏幕右上角的小喇叭打开声音。"
+  },
+  "settings": {
+   "en": "Settings",
+   "zh": "设置"
+  },
+  "msg_from": {
+   "en": "A message from {who}: {text}",
+   "zh": "{who}发来一条消息：{text}"
+  },
+  "slower_ok": {
+   "en": "Okay, I'll talk more slowly.",
+   "zh": "好的，我说慢一点。"
+  },
+  "faster_ok": {
+   "en": "Okay, I'll talk a bit faster.",
+   "zh": "好的，我说快一点。"
+  },
+  "louder_ok": {
+   "en": "Okay, is this better?",
+   "zh": "好的，这样好些吗？"
+  },
+  "quieter_ok": {
+   "en": "Okay, I'll speak more softly.",
+   "zh": "好的，我小声一点。"
+  },
+  "paused": {
+   "en": "I'll take a break for an hour. Click the little face by the clock if you need me.",
+   "zh": "我休息一个小时。需要我的话，点时钟旁边的小脸。"
+  },
+  "paused_mac": {
+   "en": "I'll take a break for an hour. Click the little face at the top of the screen if you need me.",
+   "zh": "我休息一个小时。需要我的时候，请点屏幕上方的小脸。"
+  },
+  "self_test_bad": {
+   "en": "Something isn't right: {what}. I've let {helper} know.",
+   "zh": "有点问题：{what}。我已经告诉{helper}了。"
+  },
+  "move_alo": {
+   "en": "Move Alo",
+   "zh": "移动阿洛"
+  },
+  "off_bye": {
+   "en": "Alo is off now. I'm not listening or looking at your screen. To turn me on again, open Alo from the Start menu.",
+   "zh": "阿洛已经关了，不听也不看你的屏幕。要再打开，请从开始菜单打开阿洛。"
+  },
+  "off_bye_mac": {
+   "en": "Alo is off now. I'm not listening or looking at your screen. To turn me on again, open Alo from your Applications folder.",
+   "zh": "阿洛已经关了，不听也不看你的屏幕。要再打开，请从“应用程序”文件夹打开阿洛。"
+  },
+  "hide_hour": {
+   "en": "Hide for an hour",
+   "zh": "隐藏一小时"
+  },
+  "test_sound": {
+   "en": "Play a test sound",
+   "zh": "播放测试声音"
+  },
+  "test_hello": {
+   "en": "Hello! This is how I sound.",
+   "zh": "您好！这是我的声音。"
+  },
+  "didnt_catch": {
+   "en": "I didn't catch that. Type it below, or click me and try again.",
+   "zh": "我没听清楚。可以在下面打字，或者点我再说一次。"
+  },
+  "you_asked": {
+   "en": "You asked: “{q}”",
+   "zh": "您问：“{q}”"
+  },
+  "doing": {
+   "en": "Doing this now: {what}",
+   "zh": "正在做：{what}"
+  },
+  "here": {
+   "en": "Here",
+   "zh": "这里"
+  },
+  "shall_i_title": {
+   "en": "Shall I do this for you?",
+   "zh": "要我帮您做吗？"
+  },
+  "shall_i": {
+   "en": "Shall I {what}? Say yes, or press Yes.",
+   "zh": "要我帮您{what}吗？说“好”，或者按“好，帮我做”。"
+  },
+  "shall_i_press": {
+   "en": "Shall I {what}? Press Yes or No.",
+   "zh": "要我帮您{what}吗？请按“好”或“不用”。"
+  },
+  "now_ill": {
+   "en": "Now I'll {what}.",
+   "zh": "现在我来{what}。"
+  },
+  "looking_say": {
+   "en": "Let me have a look.",
+   "zh": "我看一下。"
+  },
+  "yes": {
+   "en": "Yes, do it",
+   "zh": "好，帮我做"
+  },
+  "no": {
+   "en": "No, thanks",
+   "zh": "不用了"
+  },
+  "say_yes": {
+   "en": "You can also just say \"yes\" or \"no\".",
+   "zh": "也可以直接说“好”或者“不要”。"
+  },
+  "press": {
+   "en": "Please press a button.",
+   "zh": "请按一个按钮。"
+  },
+  "scam_title": {
+   "en": "Careful: this looks like a scam",
+   "zh": "小心：这看起来是骗局"
+  },
+  "scam_rules": {
+   "en": "Don't call or pay anyone. I've told {helper}.",
+   "zh": "不要打电话，不要付钱。我已经告诉{helper}了。"
+  },
+  "scam_say": {
+   "en": "Careful. This looks like a scam. {advice} Don't call any numbers. I've told {helper}.",
+   "zh": "小心，这看起来是骗局。{advice}不要打上面的电话。我已经告诉{helper}了。"
+  },
+  "ok_understand": {
+   "en": "OK, I understand",
+   "zh": "好的，我知道了"
+  },
+  "cant_help": {
+   "en": "I'm sorry, I can't help with that one. I've let {helper} know.",
+   "zh": "对不起，这个我帮不了。我已经告诉{helper}了。"
+  },
+  "no_idea": {
+   "en": "Sorry, I didn't manage to work that out.",
+   "zh": "对不起，这个我没弄明白。"
+  },
+  "too_many": {
+   "en": "This is taking me too many steps. I've asked {helper} to take a look.",
+   "zh": "这件事步骤太多了。我已经请{helper}来看看。"
+  },
+  "offline": {
+   "en": "I can't reach the internet right now. Please check the Wi-Fi, or call {helper}.",
+   "zh": "我现在连不上网。请看看无线网，或者打电话给{helper}。"
+  },
+  "disconnected": {
+   "en": "I've been disconnected. Please tell {helper}.",
+   "zh": "我的连接断了。请告诉{helper}。"
+  },
+  "offline_back": {
+   "en": "The internet had dropped for a moment, but it's back now. Please ask me again.",
+   "zh": "刚才断了一下网，现在好了。请再问我一次。"
+  },
+  "offline_wifi_off": {
+   "en": "The internet isn't working because the Wi-Fi is turned off. Click the Wi-Fi symbol at the bottom right, next to the clock, then click Wi-Fi so it turns blue. I'll carry on when it's back.",
+   "zh": "连不上网，因为无线网关掉了。请点右下角时钟旁边的无线网图标，再点一下“WLAN”，让它变成蓝色。网好了我就接着帮您。"
+  },
+  "offline_wifi_off_mac": {
+   "en": "The internet isn't working because the Wi-Fi is turned off. Click the Wi-Fi symbol at the top right of the screen, then click Wi-Fi so it turns blue. I'll carry on when it's back.",
+   "zh": "连不上网，因为无线网关掉了。请点屏幕右上角的无线网图标，再点一下“无线局域网”，让它变成蓝色。网好了我就接着帮您。"
+  },
+  "offline_not_connected": {
+   "en": "The computer isn't joined to your Wi-Fi. Click the Wi-Fi symbol at the bottom right, next to the clock, and choose your home network. I'll carry on when it's back.",
+   "zh": "电脑没有连上您家的无线网。请点右下角时钟旁边的无线网图标，选您家的网络。网好了我就接着帮您。"
+  },
+  "offline_not_connected_mac": {
+   "en": "The computer isn't joined to your Wi-Fi. Click the Wi-Fi symbol at the top right of the screen and choose your home network. I'll carry on when it's back.",
+   "zh": "电脑没有连上您家的无线网。请点屏幕右上角的无线网图标，选您家的网络。网好了我就接着帮您。"
+  },
+  "offline_no_internet": {
+   "en": "The computer is on the Wi-Fi, but the internet isn't coming through. Please switch the internet box off at the wall, wait ten seconds, and switch it back on. It takes a couple of minutes. I'll carry on when it's back.",
+   "zh": "电脑连着无线网，但是网络不通。请把路由器（上网的小盒子）的电源拔掉，等十秒钟再插上。要等两三分钟。网好了我就接着帮您。"
+  },
+  "offline_cable": {
+   "en": "I can't reach the internet. Please check the cable going into the computer, or switch the internet box off and on again. I'll carry on when it's back.",
+   "zh": "我连不上网。请看看电脑后面的网线有没有插好，或者把路由器关掉再打开。网好了我就接着帮您。"
+  },
+  "offline_resumed": {
+   "en": "The internet is back. Now, about your question.",
+   "zh": "网好了。我们接着说您刚才的问题。"
+  },
+  "daily_cap": {
+   "en": "I've done a lot of helping today. Please call {helper} for now.",
+   "zh": "今天我已经帮了很多忙了。现在请先打电话给{helper}。"
+  },
+  "busy": {
+   "en": "I'm a bit busy. Please try again in a minute.",
+   "zh": "我有点忙。请过一分钟再试。"
+  },
+  "error_mine": {
+   "en": "Something went wrong on my side. Please try again, or call {helper}.",
+   "zh": "我这边出了点问题。请再试一次，或者打电话给{helper}。"
+  },
+  "error": {
+   "en": "Something went wrong. Please try again, or call {helper}.",
+   "zh": "出了点问题。请再试一次，或者打电话给{helper}。"
+  },
+  "sent_helper": {
+   "en": "I've sent {helper} a message. They'll be in touch soon.",
+   "zh": "我已经给{helper}发了消息，他们很快会联系您。"
+  },
+  "send_failed": {
+   "en": "I couldn't send a message. Please phone {helper}.",
+   "zh": "消息发不出去。请打电话给{helper}。"
+  },
+  "hello_first": {
+   "en": "All set! I'm Alo. I'll be down here in the corner. Click me, or say hey Alo, any time you'd like a hand.",
+   "zh": "好了！我是阿洛，我就在屏幕右下角。需要帮忙的时候，点我一下，或者说“嘿，阿洛”。"
+  },
+  "setup_title": {
+   "en": "Alo setup",
+   "zh": "阿洛设置"
+  },
+  "almost": {
+   "en": "Almost ready!",
+   "zh": "马上就好！"
+  },
+  "getting_ready": {
+   "en": "Getting ready...",
+   "zh": "正在准备..."
+  },
+  "no_internet_yet": {
+   "en": "I can't reach the internet yet. Please check the Wi-Fi is on. I'll keep trying.",
+   "zh": "我还连不上网。请看看无线网有没有打开，我会一直再试。"
+  },
+  "add_pc": {
+   "en": "Ask your family helper to open the Alo app, press “Add a PC” and type in this number:",
+   "zh": "请您的家人打开阿洛的应用，按“添加电脑”，然后输入这个号码："
+  },
+  "nothing_else": {
+   "en": "You don't need to do anything else. This window closes by itself.",
+   "zh": "您什么都不用做。这个窗口会自己关掉。"
+  },
+  "mac_need_screen": {
+   "en": "I can't see your screen yet. The Mac needs to allow it: in the window that opened, switch Alo on under Screen Recording, then ask me again. Your family can help.",
+   "zh": "我还看不到您的屏幕，需要苹果电脑允许。请在打开的窗口里，在“屏幕录制”下面把阿洛打开，然后再问我一次。家人可以帮您。"
+  }
+ },
+ "voice_setup.W": {
+  "title": {
+   "en": "Set up my voice",
+   "zh": "设置我的声音"
+  },
+  "eyebrow": {
+   "en": "Voice setup · about a minute",
+   "zh": "设置声音 · 大约一分钟"
+  },
+  "hello": {
+   "en": "Let’s make sure I can hear you.",
+   "zh": "我们来确认我能听到您。"
+  },
+  "intro": {
+   "en": "You’ll say my name three times.",
+   "zh": "请您叫我的名字三次。"
+  },
+  "room": {
+   "en": "First, the room",
+   "zh": "先听听房间"
+  },
+  "listening": {
+   "en": "listening",
+   "zh": "正在听"
+  },
+  "t_hit": {
+   "en": "Heard it",
+   "zh": "听到了"
+  },
+  "t_miss": {
+   "en": "Missed that one",
+   "zh": "这次没听到"
+  },
+  "t_ok": {
+   "en": "Got it.",
+   "zh": "记住了。"
+  },
+  "t_no": {
+   "en": "Not quite yet.",
+   "zh": "还没听清。"
+  },
+  "t_try": {
+   "en": "Your turn",
+   "zh": "试一试"
+  },
+  "esc": {
+   "en": "Esc to stop",
+   "zh": "按 Esc 停止"
+  },
+  "start": {
+   "en": "Start",
+   "zh": "开始"
+  },
+  "again": {
+   "en": "Try again",
+   "zh": "再试一次"
+  },
+  "close": {
+   "en": "Close",
+   "zh": "关闭"
+  },
+  "stop": {
+   "en": "Stop",
+   "zh": "停止"
+  },
+  "try_now": {
+   "en": "Try it now",
+   "zh": "现在试试"
+  },
+  "quiet": {
+   "en": "Please stay quiet…",
+   "zh": "请保持安静……"
+  },
+  "quiet_say": {
+   "en": "Please stay quiet for a few seconds.",
+   "zh": "请安静几秒钟。"
+  },
+  "quiet_show": {
+   "en": "Just a moment.",
+   "zh": "稍等一下。"
+  },
+  "noisy_early": {
+   "en": "It's a little noisy in here. Turning the TV down will help.",
+   "zh": "房间有点吵，把电视关小一点会更好。"
+  },
+  "get_ready": {
+   "en": "Get ready… {n}",
+   "zh": "准备……{n}"
+  },
+  "get_ready_note": {
+   "en": "Wait for the ding.",
+   "zh": "等叮的一声。"
+  },
+  "say_now": {
+   "en": "Say it now",
+   "zh": "现在请说"
+  },
+  "how_say": {
+   "en": "When you hear the ding, say my name.",
+   "zh": "听到叮的一声，就叫我的名字。"
+  },
+  "try_n": {
+   "en": "Try {n} of {total}",
+   "zh": "第 {n} 次，共 {total} 次"
+  },
+  "phrase": {
+   "en": "“Hey Alo”",
+   "zh": "“嘿，阿洛”"
+  },
+  "alt": {
+   "en": "",
+   "zh": "也可以说 “Hey Alo”"
+  },
+  "heard_q": {
+   "en": "Heard: “{q}”",
+   "zh": "听到：“{q}”"
+  },
+  "nothing": {
+   "en": "Didn't hear anything",
+   "zh": "没听到声音"
+  },
+  "all": {
+   "en": "I heard you every time.",
+   "zh": "每次都听到了。"
+  },
+  "some": {
+   "en": "I heard you {n} of {total} times.",
+   "zh": "听到了 {n} 次，共 {total} 次。"
+  },
+  "learned": {
+   "en": "I’ve learned how you say my name.",
+   "zh": "我记住您是怎么叫我的了。"
+  },
+  "none": {
+   "en": "I couldn’t hear my name.",
+   "zh": "我没听到自己的名字。"
+  },
+  "tip_closer": {
+   "en": "Sit a little closer and say it a bit louder.",
+   "zh": "坐近一点，大声一点。"
+  },
+  "tip_mic": {
+   "en": "Ask your family to check the microphone.",
+   "zh": "请家人帮忙看看麦克风。"
+  },
+  "tip_noisy": {
+   "en": "Turn the TV down, then try again.",
+   "zh": "把电视关小一点，再试一次。"
+  },
+  "tip_try": {
+   "en": "Now try it for real: press “Try it now” and say its name.",
+   "zh": "现在来真的试一次：按“现在试试”，然后叫它的名字。"
+  },
+  "no_mic": {
+   "en": "No microphone is working, so Alo can't hear you yet.",
+   "zh": "麦克风不能用，阿洛还听不到您。"
+  },
+  "try_listen": {
+   "en": "Say “Hey Alo” now",
+   "zh": "现在请说“嘿，阿洛”"
+  },
+  "try_yes": {
+   "en": "I heard you!",
+   "zh": "我听到了！"
+  },
+  "try_no": {
+   "en": "I missed that one.",
+   "zh": "这次没听到。"
+  },
+  "last": {
+   "en": "Last setup: heard {hits} of {total}, {day}",
+   "zh": "上次设置：听到 {hits}/{total}，{day}"
+  }
+ },
+ "settings_window.L": {
+  "title": {
+   "en": "Alo settings",
+   "zh": "阿洛设置"
+  },
+  "settings": {
+   "en": "Settings",
+   "zh": "设置"
+  },
+  "hearing": {
+   "en": "Hearing",
+   "zh": "听"
+  },
+  "speaking": {
+   "en": "Speaking",
+   "zh": "说话"
+  },
+  "looks": {
+   "en": "Looks",
+   "zh": "外观"
+  },
+  "family": {
+   "en": "Family",
+   "zh": "家人"
+  },
+  "about": {
+   "en": "About",
+   "zh": "关于"
+  },
+  "hearing_sub": {
+   "en": "How Alo hears you, and when it listens.",
+   "zh": "阿洛怎么听您说话，什么时候听。"
+  },
+  "speaking_sub": {
+   "en": "How Alo sounds when it talks to you.",
+   "zh": "阿洛跟您说话时的声音。"
+  },
+  "looks_sub": {
+   "en": "Language, text size, and where Alo sits.",
+   "zh": "语言、字的大小和阿洛的位置。"
+  },
+  "family_sub": {
+   "en": "Safety settings, looked after by your family.",
+   "zh": "安全设置，由家人管理。"
+  },
+  "about_sub": {
+   "en": "This copy of Alo, and help for your family.",
+   "zh": "这台电脑上的阿洛，以及给家人的帮助。"
+  },
+  "saved": {
+   "en": "Saved as you go",
+   "zh": "改动会马上保存"
+  },
+  "sec_mic": {
+   "en": "Microphone",
+   "zh": "麦克风"
+  },
+  "sec_voice": {
+   "en": "Your voice",
+   "zh": "您的声音"
+  },
+  "sec_listen": {
+   "en": "Listening",
+   "zh": "听"
+  },
+  "sec_speaker": {
+   "en": "Speaker",
+   "zh": "扬声器"
+  },
+  "sec_sound": {
+   "en": "How Alo sounds",
+   "zh": "阿洛的声音"
+  },
+  "sec_extras": {
+   "en": "Sounds",
+   "zh": "提示音"
+  },
+  "sec_text": {
+   "en": "Language and text",
+   "zh": "语言和文字"
+  },
+  "sec_place": {
+   "en": "Where Alo sits",
+   "zh": "阿洛的位置"
+  },
+  "sec_safety": {
+   "en": "Safety · family only",
+   "zh": "安全 · 只有家人能改"
+  },
+  "sec_updates": {
+   "en": "Updates",
+   "zh": "更新"
+  },
+  "sec_check": {
+   "en": "Check-up",
+   "zh": "检查"
+  },
+  "sec_help": {
+   "en": "Help from afar",
+   "zh": "远程帮忙"
+  },
+  "test": {
+   "en": "Test",
+   "zh": "试一试"
+  },
+  "find": {
+   "en": "Find again",
+   "zh": "重新找"
+  },
+  "mic": {
+   "en": "Microphone",
+   "zh": "麦克风"
+  },
+  "auto_mic": {
+   "en": "Automatic (recommended)",
+   "zh": "自动（推荐）"
+  },
+  "using": {
+   "en": "Now using: {d}",
+   "zh": "正在使用：{d}"
+  },
+  "none": {
+   "en": "no microphone found",
+   "zh": "没有找到麦克风"
+  },
+  "input_n": {
+   "en": "input {n}",
+   "zh": "第 {n} 路输入"
+  },
+  "state_ok": {
+   "en": "Hearing you fine",
+   "zh": "听得到"
+  },
+  "state_silent": {
+   "en": "No sound coming in",
+   "zh": "没有声音进来"
+  },
+  "state_no_microphone": {
+   "en": "No microphone found",
+   "zh": "没有找到麦克风"
+  },
+  "state_starting": {
+   "en": "Starting…",
+   "zh": "正在启动……"
+  },
+  "level": {
+   "en": "Speak and watch the bar move",
+   "zh": "说句话，看这条会不会动"
+  },
+  "find_mic": {
+   "en": "Find the best microphone again",
+   "zh": "重新找最好的麦克风"
+  },
+  "test_hear": {
+   "en": "Say something to test",
+   "zh": "说句话试一试"
+  },
+  "heard": {
+   "en": "I heard: “{q}”",
+   "zh": "我听到：“{q}”"
+  },
+  "heard_nothing": {
+   "en": "I didn't hear anything. Try speaking a little louder.",
+   "zh": "我什么都没听到。请大声一点再试试。"
+  },
+  "listening": {
+   "en": "Listening… say something now.",
+   "zh": "在听……请现在说话。"
+  },
+  "wake": {
+   "en": "Listen for “Hey Alo”",
+   "zh": "听“嘿，阿洛”"
+  },
+  "wake_note": {
+   "en": "Alo only listens for its name. Nothing leaves the computer until you call it.",
+   "zh": "阿洛只听自己的名字。您叫它之前，什么都不会传出电脑。"
+  },
+  "end_pause": {
+   "en": "Wait after I stop talking",
+   "zh": "我说完后等多久"
+  },
+  "quick": {
+   "en": "Quick",
+   "zh": "快"
+  },
+  "patient": {
+   "en": "Patient",
+   "zh": "耐心"
+  },
+  "help_key": {
+   "en": "Help key",
+   "zh": "求助键"
+  },
+  "interrupt": {
+   "en": "Let me interrupt Alo",
+   "zh": "允许我打断阿洛"
+  },
+  "interrupt_note": {
+   "en": "Say “stop”, or just ask something else.",
+   "zh": "说“停”，或者直接问别的。"
+  },
+  "speaker": {
+   "en": "Speaker",
+   "zh": "扬声器"
+  },
+  "auto_speaker": {
+   "en": "Automatic (follows headphones)",
+   "zh": "自动（跟随耳机）"
+  },
+  "speed": {
+   "en": "Speed",
+   "zh": "语速"
+  },
+  "slower": {
+   "en": "Slower",
+   "zh": "慢"
+  },
+  "faster": {
+   "en": "Faster",
+   "zh": "快"
+  },
+  "volume": {
+   "en": "Volume",
+   "zh": "音量"
+  },
+  "quieter": {
+   "en": "Quieter",
+   "zh": "小声"
+  },
+  "louder": {
+   "en": "Louder",
+   "zh": "大声"
+  },
+  "gap": {
+   "en": "Pause between sentences",
+   "zh": "句间停顿"
+  },
+  "short": {
+   "en": "Short",
+   "zh": "短"
+  },
+  "long": {
+   "en": "Long",
+   "zh": "长"
+  },
+  "chimes": {
+   "en": "Little sounds when Alo listens",
+   "zh": "听的时候有提示音"
+  },
+  "auto_volume": {
+   "en": "Alo may turn the sound on",
+   "zh": "阿洛可以把声音打开"
+  },
+  "preview_note": {
+   "en": "Let go of a slider to hear how it sounds.",
+   "zh": "松开滑块，就能听到效果。"
+  },
+  "text_size": {
+   "en": "Text size",
+   "zh": "字的大小"
+  },
+  "smaller": {
+   "en": "Smaller",
+   "zh": "小"
+  },
+  "bigger": {
+   "en": "Bigger",
+   "zh": "大"
+  },
+  "language": {
+   "en": "Language",
+   "zh": "语言"
+  },
+  "move": {
+   "en": "Where Alo sits",
+   "zh": "阿洛的位置"
+  },
+  "move_note": {
+   "en": "Press a spot and Alo flies there.",
+   "zh": "点一个位置，阿洛就会飞过去。"
+  },
+  "screen": {
+   "en": "Your screen",
+   "zh": "您的屏幕"
+  },
+  "restart_note": {
+   "en": "This window changes size now. The bubble changes when Alo restarts.",
+   "zh": "这个窗口马上会变。对话框在阿洛重启后才会变。"
+  },
+  "restart": {
+   "en": "Restart Alo now",
+   "zh": "现在重启阿洛"
+  },
+  "family_note": {
+   "en": "Only {helper} can change these.",
+   "zh": "只有{helper}能改这些。"
+  },
+  "ask_first": {
+   "en": "Ask before doing things on the computer",
+   "zh": "在电脑上做事之前先问"
+  },
+  "voice_yes": {
+   "en": "A spoken “yes” is enough for small things",
+   "zh": "小事说“好”就可以"
+  },
+  "scan": {
+   "en": "Watch the screen for scams",
+   "zh": "帮忙留意屏幕上的骗局"
+  },
+  "share": {
+   "en": "Share questions with the family",
+   "zh": "把问题分享给家人"
+  },
+  "version": {
+   "en": "Version {v}",
+   "zh": "版本 {v}"
+  },
+  "check": {
+   "en": "Check for updates now",
+   "zh": "现在检查更新"
+  },
+  "checking": {
+   "en": "Checking...",
+   "zh": "正在检查……"
+  },
+  "seconds": {
+   "en": "{n} s",
+   "zh": "{n} 秒"
+  },
+  "updates_note": {
+   "en": "Alo updates itself quietly when the computer is idle.",
+   "zh": "电脑空闲时，阿洛会悄悄自动更新。"
+  },
+  "copy": {
+   "en": "Copy details for the family",
+   "zh": "复制详细信息给家人"
+  },
+  "copied": {
+   "en": "Copied. Paste it into a message.",
+   "zh": "已复制，可以粘贴到消息里。"
+  },
+  "copy_note": {
+   "en": "Version, microphone and speaker details, to paste into a message if something isn't working. No passwords or personal details.",
+   "zh": "版本、麦克风和扬声器的信息，出问题时可以粘贴给家人。不含密码或个人信息。"
+  },
+  "on": {
+   "en": "On",
+   "zh": "开"
+  },
+  "off": {
+   "en": "Off",
+   "zh": "关"
+  },
+  "setup_voice": {
+   "en": "Set up my voice",
+   "zh": "设置我的声音"
+  },
+  "setup_again": {
+   "en": "Set up again",
+   "zh": "重新设置"
+  },
+  "setup_note": {
+   "en": "Say “Hey Alo” three times so Alo learns your voice and your room.",
+   "zh": "说三次“嘿，阿洛”，让阿洛熟悉您的声音和房间。"
+  },
+  "quiet_hours": {
+   "en": "Quiet hours",
+   "zh": "安静时段"
+  },
+  "from": {
+   "en": "From",
+   "zh": "从"
+  },
+  "to": {
+   "en": "to",
+   "zh": "到"
+  },
+  "night": {
+   "en": "Softer at night",
+   "zh": "晚上小声一点"
+  },
+  "cover": {
+   "en": "Cover fake virus warnings",
+   "zh": "挡住假的病毒警告"
+  },
+  "reset": {
+   "en": "Reset this page",
+   "zh": "恢复这一页的默认设置"
+  },
+  "self_test": {
+   "en": "Check that Alo is working",
+   "zh": "检查阿洛是否正常"
+  },
+  "testing": {
+   "en": "Checking…",
+   "zh": "正在检查……"
+  }
+ },
+ "tour.W": {
+  "next": {
+   "en": "Next",
+   "zh": "下一步"
+  },
+  "skip": {
+   "en": "Skip",
+   "zh": "跳过"
+  },
+  "voice": {
+   "en": "Yes, set up my voice",
+   "zh": "好，设置我的声音"
+  },
+  "later": {
+   "en": "Maybe later",
+   "zh": "以后再说"
+  }
+ },
+ "tray.W": {
+  "tip": {
+   "en": "Alo: click to ask for help",
+   "zh": "阿洛：点一下就可以提问"
+  },
+  "ask": {
+   "en": "Ask Alo",
+   "zh": "问阿洛"
+  },
+  "settings": {
+   "en": "Settings…",
+   "zh": "设置……"
+  },
+  "voice": {
+   "en": "Set up my voice…",
+   "zh": "设置我的声音……"
+  },
+  "test": {
+   "en": "Check that Alo is working",
+   "zh": "检查阿洛是否正常"
+  },
+  "pause": {
+   "en": "Pause for an hour",
+   "zh": "暂停一小时"
+  },
+  "resume": {
+   "en": "Come back now",
+   "zh": "现在回来"
+  },
+  "tour": {
+   "en": "Show me how Alo works",
+   "zh": "告诉我怎么用阿洛"
+  },
+  "off": {
+   "en": "Turn Alo off",
+   "zh": "关闭阿洛"
+  }
+ },
+ "selftest.W": {
+  "mic": {
+   "en": "Microphone",
+   "zh": "麦克风"
+  },
+  "hearing": {
+   "en": "Hearing",
+   "zh": "听力"
+  },
+  "speaker": {
+   "en": "Speaker",
+   "zh": "扬声器"
+  },
+  "sound": {
+   "en": "Computer sound",
+   "zh": "电脑声音"
+  },
+  "internet": {
+   "en": "Internet",
+   "zh": "网络"
+  },
+  "server": {
+   "en": "Family link",
+   "zh": "家人连接"
+  },
+  "voice": {
+   "en": "Voice recognition",
+   "zh": "语音识别"
+  },
+  "version": {
+   "en": "Alo version",
+   "zh": "阿洛版本"
+  },
+  "mic_ok": {
+   "en": "Using {d}.",
+   "zh": "正在用 {d}。"
+  },
+  "mic_none": {
+   "en": "No microphone found. Plug one in.",
+   "zh": "没有找到麦克风，请插上一个。"
+  },
+  "mic_silent": {
+   "en": "{d} sends no sound. Is it switched on?",
+   "zh": "{d} 没有声音进来。开了吗？"
+  },
+  "quiet_room": {
+   "en": "The room is quiet enough to hear you.",
+   "zh": "房间够安静，听得清。"
+  },
+  "noisy_room": {
+   "en": "The room is noisy (TV or music?). Alo may miss its name.",
+   "zh": "房间有点吵（电视或音乐？），阿洛可能听不到名字。"
+  },
+  "spk_ok": {
+   "en": "{n} speaker(s) found.",
+   "zh": "找到 {n} 个扬声器。"
+  },
+  "spk_none": {
+   "en": "No speaker found.",
+   "zh": "没有找到扬声器。"
+  },
+  "sound_ok": {
+   "en": "Sound is on ({v}%).",
+   "zh": "声音开着（{v}%）。"
+  },
+  "sound_muted": {
+   "en": "Sound is muted.",
+   "zh": "声音被静音了。"
+  },
+  "sound_low": {
+   "en": "Sound is very low ({v}%).",
+   "zh": "声音很小（{v}%）。"
+  },
+  "sound_unknown": {
+   "en": "Couldn't check.",
+   "zh": "没法检查。"
+  },
+  "net_ok": {
+   "en": "Connected.",
+   "zh": "已连接。"
+  },
+  "net_down": {
+   "en": "No internet connection.",
+   "zh": "没有网络连接。"
+  },
+  "srv_ok": {
+   "en": "Connected to the family.",
+   "zh": "已经和家人连上了。"
+  },
+  "srv_down": {
+   "en": "Can't reach the family's server.",
+   "zh": "连不上家人的服务器。"
+  },
+  "srv_unpaired": {
+   "en": "Not set up with a family yet.",
+   "zh": "还没有和家人连接。"
+  },
+  "voice_ok": {
+   "en": "Ready.",
+   "zh": "准备好了。"
+  },
+  "voice_off": {
+   "en": "Not loaded. Typing still works.",
+   "zh": "没有加载，打字还可以用。"
+  }
+ }
+}

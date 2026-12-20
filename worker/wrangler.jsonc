@@ -1,0 +1,31 @@
+// Alo's server on Cloudflare Workers. Deploy steps are in the README.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "alo",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-01",
+  "observability": { "enabled": true },
+
+  // The landing page at / and the family app at /app/. Anything that isn't a file here goes to the Worker.
+  "assets": { "directory": "public", "html_handling": "auto-trailing-slash" },
+
+  // Families, PCs, events, the waitlist. Create it once with `npx wrangler d1 create alo`
+  // and paste the database_id it prints here.
+  "d1_databases": [
+    { "binding": "DB", "database_name": "alo", "database_id": "00000000-0000-0000-0000-000000000000", "migrations_dir": "migrations" }
+  ],
+
+  // One small object per PC holds its live connection (online status, instant settings, "Sam is connecting").
+  // The Windows installer, served at /download/Alo-Setup.exe (too big for static assets)
+  "r2_buckets": [{ "binding": "FILES", "bucket_name": "alo-downloads" }],
+
+  "durable_objects": { "bindings": [{ "name": "LINKS", "class_name": "DeviceLink" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["DeviceLink"] }],
+
+  // Every 6 hours: tell families about PCs that haven't checked in for two days
+  "triggers": { "crons": ["17 */6 * * *"] }
+
+  // Email (sign-in links, urgent alerts) through Cloudflare Email Service. Onboard your domain in the
+  // dashboard (Compute > Email Service; see the README), set MAIL_FROM to an address on it, then uncomment:
+  // , "send_email": [{ "name": "EMAIL" }]
+}

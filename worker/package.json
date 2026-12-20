@@ -1,0 +1,22 @@
+{
+  "name": "alo-server",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler d1 migrations apply alo --remote && wrangler deploy",
+    "test": "vitest run",
+    "check": "tsc --noEmit",
+    "keys": "node scripts/keys.mjs",
+    "waitlist": "wrangler d1 execute alo --remote --command \"SELECT datetime(created,'unixepoch') AS joined, email, who, computer, note FROM waitlist ORDER BY created\"",
+    "signups": "node scripts/signups.mjs"
+  },
+  "devDependencies": {
+    "@anthropic-ai/sdk": "^1.20.0",
+    "@cloudflare/vitest-plugin": "^1.11.3",
+    "@cloudflare/workers-types": "^5.20261209.1",
+    "typescript": "^7.0.2",
+    "vitest": "~4.1.0",
+    "wrangler": "^4.173.1"
+  }
+}

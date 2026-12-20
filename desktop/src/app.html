@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en" class="booting">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light only" />
+    <title>Alo</title>
+    <link rel="preload" href="/fonts/AtkinsonHyperlegible-Regular.ttf" as="font" type="font/ttf" crossorigin />
+    <link rel="preload" href="/fonts/AtkinsonHyperlegible-Bold.ttf" as="font" type="font/ttf" crossorigin />
+    <link rel="preload" href="/fonts/YoungSerif-Regular.ttf" as="font" type="font/ttf" crossorigin />
+    <style>
+      /* Nothing paints until fonts and the first state are in (no flash of unstyled text). */
+      html, body { margin: 0; background: transparent; overflow: hidden; }
+      html.booting body { opacity: 0; }
+    </style>
+    %sveltekit.head%
+  </head>
+  <body>
+    <div style="display: contents">%sveltekit.body%</div>
+  </body>
+</html>

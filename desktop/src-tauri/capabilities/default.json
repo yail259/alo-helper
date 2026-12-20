@@ -1,0 +1,14 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Alo's own windows: events, commands, dragging",
+  "windows": ["face", "panel", "pill", "pointers", "cover", "settings", "tour", "waiting", "menu"],
+  "permissions": [
+    "core:default",
+    "core:window:allow-start-dragging",
+    "core:window:allow-set-ignore-cursor-events",
+    "core:window:allow-hide",
+    "core:window:allow-close",
+    "opener:default"
+  ]
+}
