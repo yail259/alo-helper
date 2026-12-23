@@ -86,11 +86,18 @@ nav#tabs button.active { color: var(--ink); }
 nav#tabs button.active svg { stroke: var(--amber2); }
 nav#tabs .badge { background: var(--red); color: #fff; border-radius: 99px; font-size: 11px; padding: 0 6px; margin-left: 4px; }
 
-#sheet { position: fixed; inset: 0; background: rgb(29 25 21 / .45); z-index: 10; display: flex; align-items: flex-end; justify-content: center; }
-#sheet .sheet-body { background: var(--card); width: 100%; max-width: 560px; border-radius: 22px 22px 0 0; padding: 22px;
+#sheet, .over { position: fixed; inset: 0; background: rgb(29 25 21 / .45); z-index: 10; display: flex; align-items: flex-end; justify-content: center; }
+#sheet .sheet-body, .over .sheet-body { background: var(--card); width: 100%; max-width: 560px; border-radius: 22px 22px 0 0; padding: 22px;
   padding-bottom: calc(22px + env(safe-area-inset-bottom)); max-height: 90vh; overflow: auto; box-shadow: 0 -10px 40px rgb(29 25 21 / .25); }
-@media (min-width: 700px) { #sheet { align-items: center; } #sheet .sheet-body { border-radius: 22px; } }
+@media (min-width: 700px) { #sheet, .over { align-items: center; } #sheet .sheet-body, .over .sheet-body { border-radius: 22px; } }
 #toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(92px + env(safe-area-inset-bottom)); background: var(--ink);
   color: var(--bg); padding: 12px 18px; border-radius: 12px; z-index: 20; max-width: 90vw; font-weight: 500;
   box-shadow: 0 10px 30px rgb(29 25 21 / .3); }
 code { font-size: 18px; background: var(--paper2); padding: 4px 8px; border-radius: 6px; user-select: all; word-break: break-all; }
+.over { z-index: 12; }
+.waiting { display: flex; gap: 8px; padding: 6px 0; }
+.waiting i { width: 10px; height: 10px; border-radius: 50%; background: currentColor; opacity: .3; animation: wait 1.2s ease-in-out infinite; }
+.waiting i:nth-child(2) { animation-delay: .2s; }
+.waiting i:nth-child(3) { animation-delay: .4s; }
+@keyframes wait { 40% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .waiting i { animation: none; } }

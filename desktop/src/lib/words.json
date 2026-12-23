@@ -379,6 +379,66 @@
   "mac_need_screen": {
    "en": "I can't see your screen yet. The Mac needs to allow it: in the window that opened, switch Alo on under Screen Recording, then ask me again. Your family can help.",
    "zh": "我还看不到您的屏幕，需要苹果电脑允许。请在打开的窗口里，在“屏幕录制”下面把阿洛打开，然后再问我一次。家人可以帮您。"
+  },
+  "help_title": {
+   "en": "{who} wants to help",
+   "zh": "{who}想帮您"
+  },
+  "help_ask": {
+   "en": "{who} is asking to see your screen and use your mouse, to help you.\n\nPress Yes only if you know this is them. If someone on the phone told you to press Yes, press No and hang up.",
+   "zh": "{who}想看您的屏幕、用您的鼠标来帮您。\n\n确定是本人才按“好”。如果是电话里的人叫您按“好”，请按“不用了”，然后挂掉电话。"
+  },
+  "help_say": {
+   "en": "{who} would like to connect to your computer to help you. If you know it's them, press Yes. If a caller told you to do this, press No.",
+   "zh": "{who}想连到您的电脑来帮您。确定是本人，就按“好”。如果是打电话来的人叫您这么做，就按“不用了”。"
+  },
+  "help_yes": {
+   "en": "Yes, let them in",
+   "zh": "好，让他们进来"
+  },
+  "help_declined": {
+   "en": "Okay, I didn't let them in.",
+   "zh": "好的，我没有让他们进来。"
+  },
+  "help_coming": {
+   "en": "{who} is connecting to help you. You'll see the mouse move by itself. Press Stop at any time.",
+   "zh": "{who}正在连上来帮您。您会看到鼠标自己动。随时可以按“停下”。"
+  },
+  "help_opening": {
+   "en": "Getting ready to let them in…",
+   "zh": "正在准备，请稍等…"
+  },
+  "help_on": {
+   "en": "{who} can now see your screen and help you. Press Stop at any time to end it.",
+   "zh": "{who}现在能看到您的屏幕，可以帮您了。想结束的话，随时按“停下”。"
+  },
+  "help_off": {
+   "en": "{who} has finished. Nobody else can see your screen now.",
+   "zh": "{who}帮完了。现在没有别人能看到您的屏幕。"
+  },
+  "help_failed": {
+   "en": "Sorry, I couldn't start the connection. Please ask {who} to try again.",
+   "zh": "对不起，没连上。请让{who}再试一次。"
+  },
+  "pill_help": {
+   "en": "Your family is helping",
+   "zh": "家人正在帮您"
+  },
+  "unattended_title": {
+   "en": "Let family connect any time?",
+   "zh": "让家人随时连上来吗？"
+  },
+  "unattended_ask": {
+   "en": "{who} is asking to be able to connect to this computer without anyone pressing Yes, even when nobody is here.\n\nPress Yes only if you have talked about this with them.",
+   "zh": "{who}想以后不用您按“好”，就能连到这台电脑，没人在的时候也可以。\n\n你们商量过，才按“好”。"
+  },
+  "unattended_say": {
+   "en": "{who} would like to be able to connect without asking you each time. Press Yes only if you've talked about it with them.",
+   "zh": "{who}想以后不用每次问您，就能连上来。你们商量过，才按“好”。"
+  },
+  "unattended_yes": {
+   "en": "Yes, that's fine",
+   "zh": "好，可以"
   }
  },
  "voice_setup.W": {

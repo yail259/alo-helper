@@ -14,15 +14,16 @@
   const fsL = $derived(g.fs + 2);
   const on = $derived(s.state !== 'off');
   // remember the last visible state so it doesn't blank while fading out
-  let shownState: 'listen' | 'hold' | 'think' = $state('listen');
+  let shownState: 'listen' | 'hold' | 'think' | 'help' = $state('listen');
   $effect(() => { if (s.state !== 'off') shownState = s.state; });
 
   const words = $derived([
     { k: 'listen', text: t('pill_listen', s.lang) },
     { k: 'hold', text: t('pill_hold', s.lang) },
     { k: 'think', text: t('pill_think', s.lang) },
+    { k: 'help', text: t('pill_help', s.lang) },
   ]);
-  const chipKey = $derived(shownState === 'listen' ? 'done' : shownState === 'think' ? 'stop' : '');
+  const chipKey = $derived(shownState === 'listen' ? 'done' : shownState === 'think' || shownState === 'help' ? 'stop' : '');
 
   // bars: 18 values shifting left, new value at the right (dB mapping, falls gently)
   const N = 18;
@@ -32,7 +33,7 @@
     latest = Math.max(0, Math.min(1, (20 * Math.log10(Math.max(rms, 1e-6)) + 55) / 40));
   }
   $effect(() => {
-    if (shownState === 'think' || !on) return;
+    if (shownState === 'think' || shownState === 'help' || !on) return;
     const id = setInterval(() => {
       const last = bars[N - 1];
       const v = Math.max(latest, last * 0.6);
@@ -55,6 +56,7 @@
   function press() {
     if (s.state === 'listen') void call('finish_talking');
     else if (s.state === 'think') void call('stop_now');
+    else if (s.state === 'help') void call('stop_help');
   }
 
   onMount(() => {
@@ -76,7 +78,7 @@
   >
     <span class="dot" aria-hidden="true"><span class="glow"></span></span>
     <span class="stack vis" aria-hidden="true">
-      <span class="bars" class:on={shownState !== 'think'}>
+      <span class="bars" class:on={shownState === 'listen' || shownState === 'hold'}>
         {#each bars as v, i (i)}<i style:height="{Math.max(4, 0.55 * g.h * v)}px"></i>{/each}
       </span>
       <span class="dots" class:on={shownState === 'think'}><i></i><i></i><i></i></span>

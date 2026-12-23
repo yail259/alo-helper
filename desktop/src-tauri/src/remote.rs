@@ -22,7 +22,6 @@ use parking_lot::RwLock;
 /// Cloudflare turns away default user agents (error 1010).
 pub const USER_AGENT: &str = "Alo/1.0 (Windows helper)";
 pub const TIMEOUT: Duration = Duration::from_secs(20);
-pub const RUSTDESK_HANDOFF: &str = r"C:\ProgramData\Alo\rustdesk.json";
 /// Used when no server address is configured anywhere.
 pub const DEFAULT_SERVER: &str = "https://alo.blueprintlab.workers.dev";
 
@@ -265,36 +264,17 @@ impl Remote {
         serde_json::from_slice(&bytes).map_err(|e| RemoteError::Other(format!("bad answer from the server: {e}")))
     }
 
-    /// The installer ran again on a paired PC and set a new RustDesk password: tell the server, then
-    /// delete the file. (It used to stay on the disk, and the family app kept the old password.)
-    pub async fn send_handoff(&self) {
-        let f = Path::new(RUSTDESK_HANDOFF);
-        if !f.exists() {
-            return;
-        }
-        let body = register_body("", f);
-        match self.call(reqwest::Method::POST, "/api/device/remote", Some(&body), TIMEOUT).await {
-            Ok(_) => match std::fs::remove_file(f) {
-                Ok(()) => log::info!("remote help details sent; the hand-off file is gone"),
-                Err(e) => log::warn!("couldn't delete the RustDesk hand-off file: {e}"),
-            },
-            Err(e) => log::warn!("couldn't send the remote help details: {e}"),
-        }
+    /// `POST /api/device/help {id, state, ...}`: how a family member's request to connect went.
+    pub async fn help_answer(&self, body: Value) -> Result<(), RemoteError> {
+        self.call(reqwest::Method::POST, "/api/device/help", Some(&body), TIMEOUT).await.map(|_| ())
     }
 
     // --- first run ---
 
-    /// Register this PC: `{token, match_code}`. Sends the computer name and the installer's RustDesk
-    /// hand-off (then deletes that file whatever happened). Saves the new token.
+    /// Register this PC: `{token, match_code}`. Saves the new token.
     pub async fn register(&self) -> Result<Registration, RemoteError> {
-        let handoff = Path::new(RUSTDESK_HANDOFF);
-        let body = register_body(&crate::win::computer_name(), handoff);
+        let body = json!({"computer_name": crate::win::computer_name()});
         let result = self.call(reqwest::Method::POST, "/api/device/register", Some(&body), TIMEOUT).await;
-        if handoff.exists() {
-            if let Err(e) = std::fs::remove_file(handoff) {
-                log::warn!("couldn't delete the RustDesk hand-off file: {e}");
-            }
-        }
         let v = result?;
         let token = v.get("token").and_then(Value::as_str).unwrap_or_default().to_owned();
         if token.is_empty() {
@@ -398,22 +378,6 @@ pub fn live_url_of(server_url: &str) -> String {
     format!("{u}/api/device/ws")
 }
 
-/// The register body: computer name plus the RustDesk hand-off file's fields if present.
-pub fn register_body(computer_name: &str, handoff: &Path) -> Value {
-    let mut body = json!({"computer_name": computer_name});
-    if let Ok(text) = std::fs::read_to_string(handoff) {
-        match serde_json::from_str::<Value>(text.trim_start_matches('\u{feff}')) {
-            Ok(Value::Object(m)) => {
-                for (k, v) in m {
-                    body[k] = v;
-                }
-            }
-            _ => log::warn!("couldn't read RustDesk details"),
-        }
-    }
-    body
-}
-
 /// The message from an error body: `{"detail"}`, Claude-shaped `{"error":{"message"}}`, or the text.
 pub fn error_detail(bytes: &[u8]) -> String {
     if let Ok(v) = serde_json::from_slice::<Value>(bytes) {
@@ -471,19 +435,6 @@ mod tests {
         assert_eq!(error_detail(b"error code: 1010"), "error code: 1010");
         let e: anyhow::Error = RemoteError::Unauthorized("unknown device".into()).into();
         assert_eq!(status_of(&e), Some(401));
-    }
-
-    #[test]
-    fn register_body_merges_handoff() {
-        let d = std::env::temp_dir().join(format!("alo-remote-{}", std::process::id()));
-        std::fs::create_dir_all(&d).unwrap();
-        let f = d.join("rustdesk.json");
-        assert_eq!(register_body("PC1", &f), json!({"computer_name": "PC1"}));
-        std::fs::write(&f, "\u{feff}{\"rustdesk_id\": \"123\", \"rustdesk_password\": \"pw\"}").unwrap();
-        let b = register_body("PC1", &f);
-        assert_eq!(b["rustdesk_id"], "123");
-        assert_eq!(b["computer_name"], "PC1");
-        let _ = std::fs::remove_dir_all(&d);
     }
 
     #[test]

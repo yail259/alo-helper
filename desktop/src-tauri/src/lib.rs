@@ -175,7 +175,6 @@ pub async fn begin(app: AppHandle) {
                     tokio::time::sleep(Duration::from_secs(3)).await;
                     continue;
                 }
-                remote.send_handoff().await;
                 core.win.hide(windows::WAITING);
                 if let Some(w) = core.win.get(windows::WAITING) {
                     let _ = w.close();

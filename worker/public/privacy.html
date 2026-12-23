@@ -41,16 +41,24 @@ a{color:inherit;text-underline-offset:3px}
 <li>Nothing is sold, and nothing is used for advertising.</li>
 </ul>
 
+<h2>When family connects</h2>
+<ul>
+<li>Remote help is off until it's needed. The program behind it, RustDesk, isn't running the rest of the time.</li>
+<li>A family member asks from their app, after confirming it's them with a fingerprint, face or PIN. A card on the computer says who is asking and waits for someone there to press Yes.</li>
+<li>Each visit gets a new password that works once. A bar with a Stop button stays on the screen, and remote help switches off again when either side ends it, or after two hours.</li>
+<li>If the family wants to connect when nobody is there, someone at the computer has to agree to that once. Alo still says who is coming.</li>
+<li>The screen goes straight between the two computers, or through RustDesk's own relay when that isn't possible, encrypted. It never goes through Alo's server.</li>
+</ul>
 <h2>What is kept</h2>
 <ul>
 <li><b>On the computer:</b> a history of what Alo did, and short notes about how the computer is set up ("the printer is HP"), so it can undo things and remember. On Windows both are encrypted so only that Windows account can read them. On the Mac test version they are protected by the Mac's own login, not extra encryption. Alo never saves passwords, codes or card numbers.</li>
-<li><b>On Alo's server:</b> the family's email addresses, each computer's settings, daily counts of use and cost, and the family feed: alerts, and their questions with Alo's answers if "share questions with the family" is on. The password for remote help is stored encrypted, and Alo's server can open it, because it has to show it to the family. Each time a family member opens it, the computer says so aloud and the rest of the family is told.</li>
+<li><b>On Alo's server:</b> the family's email addresses, each computer's settings, daily counts of use and cost, and the family feed: alerts, and their questions with Alo's answers if "share questions with the family" is on. During a remote help visit, that visit's password is kept too, encrypted, and wiped when the visit ends.</li>
 <li><b>If Alo crashes</b>, it sends its version number and the one line saying where it failed, so we can fix it. Nothing from the screen or their questions.</li>
 </ul>
 
 <h2>Turning it off</h2>
 <ul>
-<li><b>Turn Alo off</b>, in Alo's menu: it stops listening and stops looking at the screen, and stays off, even after a restart, until they open Alo again. The family gets a note that it was turned off.</li>
+<li><b>Turn Alo off</b>, in Alo's menu: it stops listening, stops looking at the screen and switches remote help off, and stays off, even after a restart, until they open Alo again. The family gets a note that it was turned off.</li>
 <li><b>Pause for an hour</b>: Alo stops answering "Hey Alo" and stops the scam check for an hour.</li>
 <li>Switch off the scam check, or question sharing, any time in the family app.</li>
 <li><b>Disconnect this PC</b> in the family app: the computer forgets its link to the family and sends no more questions or pictures.</li>

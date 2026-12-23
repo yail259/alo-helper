@@ -1,5 +1,6 @@
 // A tiny browser-ish client for the Worker: keeps the sign-in cookie, sends JSON or forms.
 import { exports } from "cloudflare:workers";
+import { env } from "cloudflare:test";
 import { expect } from "vitest";
 import { outbox, type PushSub } from "../src/notify";
 
@@ -65,8 +66,12 @@ export async function signIn(w: World, email: string): Promise<Client> {
 	expect(r.status).toBe(303);
 	expect(client.cookies.has("hs")).toBe(true);
 	expect((await new Client().req("POST", "/auth/verify", { form: { token: link } })).status).toBe(400); // one use only
+	await confirmed(true);
 	return client;
 }
+
+/** Every sign-in so far counts as passkey-checked (or not), without going through one. */
+export const confirmed = (yes: boolean) => env.DB.prepare("UPDATE sessions SET verified_until=?").bind(yes ? 9e9 : 0).run();
 
 export async function familyWithPc(w: World, email = "sam@example.com") {
 	const helper = await signIn(w, email);
@@ -75,8 +80,6 @@ export async function familyWithPc(w: World, email = "sam@example.com") {
 	const pc = new Client();
 	const reg = await pc.json("POST", "/api/device/register", {
 		computer_name: "GRANDMA-PC",
-		rustdesk_id: "123456789",
-		rustdesk_password: "Secret-PW-1",
 	});
 	const token: string = reg.token;
 	const auth = { Authorization: `Bearer ${token}` };

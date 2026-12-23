@@ -4,6 +4,8 @@
 //! check-and-set happens under it, so two quick presses can never start two recordings or two
 //! sessions (a race in the Python app). Slow work (listening, sessions, network) runs on worker
 //! threads; windows get whole snapshots by events, so a reloaded window never shows stale state.
+mod family_help;
+
 use crate::ai::{self, HelpSession, SessionOutcome, SessionUi};
 use crate::audio::{self, Ear, MicState};
 use crate::config::{self, Config};
@@ -68,6 +70,9 @@ pub struct ConfirmSnap {
     pub description: String,
     #[serde(rename = "allowVoice")]
     pub allow_voice: bool,
+    /// instead of "Shall I do this for you?" and "Yes, do it"
+    pub title: Option<String>,
+    pub yes: Option<String>,
 }
 
 #[derive(Serialize, Clone, PartialEq)]
@@ -153,6 +158,8 @@ struct St {
     night: bool,
     busy: bool,
     confirm: Option<crossbeam_channel::Sender<bool>>,
+    /// a family member who is being let in, or is in (family_help.rs)
+    visit: Option<family_help::Visit>,
     hear_test: Value,
     last_selftest: Vec<crate::selftest::Check>,
     /// Settings page wanted (request number, page, open the voice setup sheet). Part of state:settings,
@@ -327,6 +334,11 @@ impl Core {
         }
         let me = self.clone();
         thread::spawn(move || {
+            // RustDesk left on by an Alo that stopped in the middle of a visit
+            if crate::win::gate::available() && crate::win::gate::is_on() && me.st.lock().visit.is_none() {
+                crate::win::gate::close();
+            }
+            me.report_remote();
             thread::sleep(Duration::from_secs(20));
             me.report_devices();
         });
@@ -613,6 +625,8 @@ impl Core {
     }
 
     pub fn set_pill(&self, state: &'static str) {
+        // nothing else to show: say that someone is helping, for as long as they are
+        let state = if state == "off" && self.visit_open() { "help" } else { state };
         let snap = {
             let mut ui = self.ui.lock();
             if ui.pill.state == state {
@@ -1295,7 +1309,7 @@ impl Core {
     /// Alo is idle and nothing is on screen: safe to update.
     pub fn idle_for_update(&self) -> bool {
         let st = self.st.lock();
-        st.session.is_none() && !st.listening && !st.setup_running && self.speaker.idle() && !self.ui.lock().panel.visible
+        st.session.is_none() && st.visit.is_none() && !st.listening && !st.setup_running && self.speaker.idle() && !self.ui.lock().panel.visible
     }
 
     pub fn apply_local(self: &Arc<Self>) {
@@ -1493,6 +1507,7 @@ impl Core {
         self.speaker.say(&bye);
         let me = self.clone();
         thread::spawn(move || {
+            me.end_visit(true);
             let c = me.cfg();
             let auth = ai::settings::WorkerAuth::current();
             let _ = ai::alerts::notify_blocking(
@@ -1545,7 +1560,9 @@ impl Core {
                 }
             }
             Some("command") => self.run_command(&msg),
+            Some(kind @ ("help_ask" | "help_end" | "unattended")) => self.on_help_message(kind, &msg),
             Some("revoked") => {
+                self.end_visit(false);
                 crate::remote::Remote::forget_token();
                 if let Some(s) = self.scanner.get() {
                     s.set_enabled(false);
@@ -2130,7 +2147,7 @@ impl SessionUi for Bridge {
         c.st.lock().confirm = Some(tx.clone());
         let d = description.to_owned();
         c.update_panel(|p| {
-            p.confirm = Some(ConfirmSnap { description: d, allow_voice });
+            p.confirm = Some(ConfirmSnap { description: d, allow_voice, title: None, yes: None });
             p.visible = true;
         });
         if allow_voice && c.cfg.read().voice_input {

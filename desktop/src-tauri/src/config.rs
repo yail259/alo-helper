@@ -97,6 +97,8 @@ pub struct Config {
     /// e.g. "3/3 2026-12-13"
     pub voice_setup_last: String,
     pub scam_cover: bool,
+    /// Family may connect with nobody pressing Yes. Only ever set by a Yes on this PC (family_help.rs).
+    pub remote_unattended: bool,
 
     /// Keys this build doesn't know (kept and written back).
     #[serde(flatten)]
@@ -148,6 +150,7 @@ impl Default for Config {
             wake_aliases: Vec::new(),
             voice_setup_last: String::new(),
             scam_cover: true,
+            remote_unattended: false,
             extra: Map::new(),
         }
     }
@@ -444,7 +447,7 @@ mod tests {
         assert_eq!(c.help_key, "rctrl");
         assert_eq!(c.tts_voice_zh, "zf_xiaoxiao");
         assert_eq!(c.quiet_hours, "off");
-        assert_eq!(known_keys().len(), 42);
+        assert_eq!(known_keys().len(), 43);
         let v = c.to_json();
         assert_eq!(v["speech_speed"], json!(0.9));
         assert_eq!(v["sentence_gap"], json!(0.25));
@@ -523,13 +526,14 @@ mod tests {
     fn apply_server_rules() {
         let mut c = Config::default();
         c.apply_server(&json!({"status": "active", "person_name": "Nai Nai", "font_size": 30, "help_key": "f9",
-                               "scan_model": "x", "language": "zh", "speech_speed": "fast", "server_url": "evil"}));
+                               "scan_model": "x", "remote_unattended": true, "language": "zh", "speech_speed": "fast", "server_url": "evil"}));
         assert_eq!(c.person_name, "Nai Nai");
         assert_eq!(c.font_size, 30);
         assert_eq!(c.help_key, "f9");
         assert_eq!(c.language, "zh");
         assert!((c.speech_speed - 0.9).abs() < 1e-6, "wrong type ignored");
         assert_eq!(c.server_url, "", "local-only keys are not server-set");
+        assert!(!c.remote_unattended, "the server can't let itself in");
         assert!(!c.extra.contains_key("scan_model"));
 
         // a pending help-key push: the PC's key wins until the server echoes it

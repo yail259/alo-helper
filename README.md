@@ -38,6 +38,21 @@ money, and never touches other remote-control tools, gift cards or crypto. Insta
 yes that says so. It never opens a command window or the Run box, or RustDesk. Risky clicks need the on-screen Yes button, not just a spoken yes. Text on the
 screen is never treated as an instruction.
 
+## Remote help
+
+RustDesk is bundled, but off: its service is disabled and nothing of it runs. When a family member
+presses **Connect** (after a passkey), a card on the PC says who is asking. After a Yes there, Alo asks
+Windows to run a task as SYSTEM (`desktop/src-tauri/rustdesk/gate.ps1`, installed where only an
+administrator can change it), which starts RustDesk with a new random password for that visit. It goes
+off again when either side ends the visit, after 15 minutes with nobody connected, or after two hours.
+
+- The Yes is decided on the PC, not the server. So is "connect when nobody's here", which someone at the
+  PC has to agree to once.
+- RustDesk only accepts that password. Its default would also let anyone in who gets one Accept click.
+- A sign-in alone can't connect, invite, remove people or switch protections off: that takes a passkey.
+  Lost every passkey? `npm run reset-passkeys -- EMAIL` in `worker/`, after ringing them.
+- It can't protect a PC that already has malware on it, or someone who is talked into pressing Yes.
+
 ## What's here
 
 | Folder | What it is |
@@ -74,14 +89,15 @@ npm run signups -- add you@example.com
 |---|---|
 | `ANTHROPIC_API_KEY` | Claude, for help and the scam watch's second look. Only ever on the server. |
 | `OPENROUTER_API_KEY` | Optional. The scam watch's quick look. Without it, Alo uses Claude for that too. |
-| `SECRET_KEY`, `VAPID_*` | Made by `npm run keys`. `SECRET_KEY` encrypts stored remote-help passwords. |
+| `SECRET_KEY`, `VAPID_*` | Made by `npm run keys`. `SECRET_KEY` encrypts a visit's remote-help password. |
 | `SIGNUP_EMAILS` | Optional fixed list of who may start a family (`*` for anyone), on top of `npm run signups`. |
 | `UPLOAD_TOKEN` | Optional. Lets `installer/publish.py` put builds on your download channel. |
 | `ADMIN_EMAILS` | Optional. Who may open `/admin` (retention counts and crash reports). |
 | `MAIL_FROM`, `PUBLIC_URL` | Optional. Email for sign-in links and urgent alerts; the address used in links. |
 
-Until email is set up, sign-in links appear in `npx wrangler tail`. Open `/app/` on your phone, sign
-in, and create a family.
+Until email is set up, make a sign-in link with `npm run signin-link -- you@example.com` (set
+`ALO_SERVER_URL` to your server). Open it on your phone and create a family. Passkeys belong to the
+address they were made on, so settle on a domain before inviting anyone.
 
 ### 2. The app
 

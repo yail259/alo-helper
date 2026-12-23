@@ -10,7 +10,7 @@ let w: World;
 let upstream: Request[];
 let decided: { auth: string | null; body: any }[];
 
-const TABLES = ["families", "helpers", "memberships", "invites", "login_links", "sessions", "devices", "usage", "events", "event_reads", "push_subs", "waitlist", "rate", "signup_emails", "device_reports"];
+const TABLES = ["families", "helpers", "memberships", "invites", "login_links", "sessions", "devices", "usage", "events", "event_reads", "push_subs", "waitlist", "rate", "signup_emails", "device_reports", "help_visits", "passkeys"];
 
 beforeEach(async () => {
 	await env.DB.batch(TABLES.map((t) => env.DB.prepare(`DELETE FROM ${t}`))); // every test starts with an empty database
@@ -83,42 +83,22 @@ describe("Alo server", () => {
 		const cfg = await (await pc.get("/api/device/config", { headers: auth })).json<any>();
 		expect(cfg).toMatchObject({ status: "active", helper_name: "Sam", person_name: "Grandma" });
 		const device = (await helper.json("GET", "/api/me")).families[0].devices[0];
-		expect(device.rustdesk_id).toBe("123456789");
-		expect(device.has_remote_password).toBe(true);
+		expect(device.report.remote).toBe(null);
 		// a wrong code is refused, and guessing is rate-limited
 		for (let i = 0; i < 9; i++) expect((await helper.post(`/api/families/${fid}/devices/claim`, { code: "000000" })).status).toBe(404);
 		expect((await helper.post(`/api/families/${fid}/devices/claim`, { code: "000000" })).status).toBe(429);
 	});
 
-	it("encrypts the remote password and logs who viewed it", async () => {
+	it("tells the family when a protection is switched off", async () => {
 		const { helper, fid, did } = await familyWithPc(w);
-		const raw = await env.DB.prepare("SELECT rustdesk_password_enc AS p FROM devices WHERE id=?").bind(did).first<string>("p");
-		expect(raw).not.toContain("Secret-PW-1");
-		expect(await helper.json("GET", `/api/devices/${did}/remote`)).toEqual({ rustdesk_id: "123456789", password: "Secret-PW-1" });
-		const events = (await helper.json("GET", `/api/families/${fid}/events`)).events;
-		expect(events[0].kind).toBe("remote_viewed");
-		expect(events[0].title).toContain("Sam");
-	});
-
-	it("never opens remote help or drops a protection quietly", async () => {
-		const { helper, fid, did, pc, auth } = await familyWithPc(w);
 		await helper.post(`/api/families/${fid}/invites`, { email: "ana@example.com" });
 		const ana = await signIn(w, "ana@example.com");
 		await helper.post("/api/push/subscribe", { endpoint: "https://push.example/sam", keys: { p256dh: "x", auth: "y" } });
 		w.pushes.length = 0;
-		await ana.json("GET", `/api/devices/${did}/remote`);
-		expect(w.pushes.map((p) => p[1].title)).toEqual(["ana@example.com opened remote help for Grandma's PC"]);
-		await helper.json("GET", `/api/devices/${did}/remote`); // your own doesn't buzz your phone
 		await ana.patch(`/api/devices/${did}`, { settings: { chimes: false } });
 		await ana.patch(`/api/devices/${did}`, { settings: { scan_enabled: false } });
 		await ana.patch(`/api/devices/${did}`, { settings: { scan_enabled: false } }); // already off
-		const said = w.pushes.filter((p) => (p[0] as any[]).length).map((p) => p[1]);
-		expect(said.length).toBe(2);
-		expect(said[1]).toMatchObject({ body: "Now off: the scam check." });
-		// the PC itself may replace its details; nobody without its key may
-		expect((await pc.post("/api/device/remote", { rustdesk_id: "9", rustdesk_password: "new" })).status).toBe(401);
-		expect((await pc.req("POST", "/api/device/remote", { json: { rustdesk_id: "987", rustdesk_password: "new" }, headers: auth })).status).toBe(200);
-		expect(await helper.json("GET", `/api/devices/${did}/remote`)).toEqual({ rustdesk_id: "987", password: "new" });
+		expect(w.pushes.map((p) => p[1].body)).toEqual(["Now off: the scam check."]);
 	});
 
 	it("won't let another site finish a sign-in, or name a pricier fallback model", async () => {
@@ -286,7 +266,7 @@ describe("Alo server", () => {
 	it("keeps the PC's latest self-test and device list for the family app", async () => {
 		const { helper, fid, pc, auth } = await familyWithPc(w);
 		const device = async () => (await helper.json("GET", "/api/me")).families[0].devices[0];
-		expect((await device()).report).toEqual({ self_test: null, devices: null });
+		expect((await device()).report).toEqual({ self_test: null, devices: null, remote: null });
 		const devices = { mics: ["Realtek Mic", "USB Headset"], speakers: ["Speakers"], using_mic: "USB Headset", using_speaker: "Speakers", version: "0.1.12" };
 		expect((await pc.post("/api/device/report", { kind: "devices", data: devices }, { headers: auth })).status).toBe(200);
 		const passing = { results: [{ check: "Microphone", ok: true, detail: "hears you" }], at: 1765600000 };
@@ -371,7 +351,7 @@ describe("Alo server", () => {
 		const eve = await signIn(w, "eve@example.com");
 		const eveFid = (await eve.json("POST", "/api/families", { name: "Eve's" })).id;
 		expect((await eve.get(`/api/families/${fid}/events`)).status).toBe(404);
-		expect((await eve.get(`/api/devices/${did}/remote`)).status).toBe(404);
+		expect((await eve.post(`/api/devices/${did}/connect`, {})).status).toBe(404);
 		expect((await eve.patch(`/api/devices/${did}`, { person_name: "x" })).status).toBe(404);
 		expect((await eve.post(`/api/families/${fid}/invites`, { email: "eve@example.com" })).status).toBe(404);
 		expect((await eve.post(`/api/families/${eveFid}/devices/claim`, { code: "123" })).status).toBe(404);
@@ -427,10 +407,10 @@ describe("Alo server", () => {
 		await helper.patch(`/api/devices/${did}`, { settings: { font_size: 30, scan_enabled: false } });
 		await vi.waitFor(() => expect(got.length).toBe(2));
 		expect(got[1]).toMatchObject({ font_size: 30, scan_enabled: false });
-		expect((await helper.json("POST", `/api/devices/${did}/connect`, {})).announced).toBe(true);
-		await helper.get(`/api/devices/${did}/remote`); // opening the password is what's announced, not the button
+		await pc.req("POST", "/api/device/report", { json: { kind: "remote", data: { available: true } }, headers: auth });
+		expect((await helper.json("POST", `/api/devices/${did}/connect`, {})).id).toBeGreaterThan(0);
 		await vi.waitFor(() => expect(got.length).toBe(3));
-		expect(got[2].text).toContain("Sam is connecting");
+		expect(got[2]).toMatchObject({ type: "help_ask", from: "Sam" });
 		await helper.delete(`/api/devices/${did}`);
 		await vi.waitFor(() => expect(closed).not.toBeNull());
 		expect(closed!.code).toBe(4001); // closed: the PC was disconnected

@@ -122,25 +122,48 @@ const WORDS = {
   their_name_called: ["Their name (what the helper calls them)", "对方的称呼（阿洛会这样叫他们）"],
   add_pc_submit: ["Add PC", "添加"],
 
-  // connect / remote
+  // remote help
+  help_title: [(n) => `Connect to ${n}'s PC`, (n) => `连接${n}的电脑`],
+  help_asking: [(n) => `Asking ${n}… A card on their screen says who you are and waits for them to press Yes. It helps to be on the phone with them.`,
+    (n) => `正在问${n}…… 对方屏幕上会显示你是谁，等对方按“好”。最好同时给对方打个电话。`],
+  help_asking_open: [(n) => `Connecting to ${n}'s PC… It tells them you're coming.`, (n) => `正在连接${n}的电脑…… 阿洛会先告诉对方你要连上来。`],
+  help_password: ["Password for this visit", "这次连接的密码"],
+  help_open: ["You're let in. The password works for this visit only.", "可以连接了。密码只在这一次有效。"],
+  help_declined: [(n) => `${n} pressed No.`, (n) => `${n}按了“不用了”。`],
+  help_no_answer: ["Nobody answered. Give them a ring and try again.", "没有人回应。打个电话问问，再试一次。"],
+  help_failed: ["Their PC couldn't start the connection. Try once more. If it keeps failing, restart their PC.", "对方的电脑没能开始连接，请再试一次。如果一直不行，重启一下对方的电脑。"],
+  help_ended: ["The visit is over. Nobody can connect now.", "这次连接结束了，现在没有人能连上。"],
+  help_try_again: ["Ask again", "再问一次"],
+  help_finish: ["I'm finished", "我帮完了"],
+  help_not_set_up: ["Remote help isn't set up on their PC yet. Run Alo's installer there again (from the Alo website) and press Yes when Windows asks. It isn't on the Mac version.",
+    "对方的电脑还没有设置远程帮忙。请在那台电脑上重新运行一次阿洛的安装程序（从阿洛网站下载），Windows 询问时按“是”。Mac 版暂时没有这个功能。"],
   password_copied: ["Password copied", "密码已复制"],
   copy_password: ["Copy password", "复制密码"],
-  connect_to: [(n) => `Connect to ${n}'s PC`, (n) => `连接${n}的电脑`],
-  announced: ["Their helper just told them you're connecting.", "阿洛刚刚告诉对方，你正在连上来。"],
-  not_announced: ["Their PC is offline right now, so they weren't told.", "对方的电脑现在不在线，所以没能通知他们。"],
-  rustdesk_id_is: ["RustDesk ID: ", "RustDesk ID："],
-  password_is: ["Password: ", "密码："],
-  no_password: ["No password saved.", "没有保存密码。"],
+  rustdesk_id_is: ["RustDesk ID", "RustDesk ID"],
   open_rustdesk: ["Open RustDesk", "打开 RustDesk"],
-  first_time_rustdesk: ["First time? Install RustDesk on this phone or computer from rustdesk.com, then tap Open RustDesk (or type the ID into it).",
+  first_time_rustdesk: ["First time? Install RustDesk on this phone or computer from rustdesk.com, then press Open RustDesk (or type the ID into it).",
     "第一次用？先从 rustdesk.com 把 RustDesk 装到这部手机或这台电脑上，再点“打开 RustDesk”（或者把 ID 输入进去）。"],
-  rustdesk_id_placeholder: ["e.g. 123456789", "比如：123456789"],
-  rustdesk_pw_placeholder: ["RustDesk permanent password", "RustDesk 固定密码"],
-  remote_not_set: ["Remote access isn't set up yet", "还没设置远程连接"],
-  remote_intro: ["Open RustDesk on their PC, set a permanent password in its settings, and enter its ID and that password here.",
-    "在对方电脑上打开 RustDesk，在它的设置里设一个固定密码，然后把 ID 和这个密码填在这里。"],
-  rustdesk_id: ["RustDesk ID", "RustDesk ID"],
-  password: ["Password", "密码"],
+  unattended_h: ["Connecting when nobody is there", "没人在的时候连接"],
+  unattended_off: ["Off. Someone at the PC presses Yes each time.", "没有开启。每次都要对方按“好”。"],
+  unattended_on: ["On. You can connect without anyone pressing Yes. Alo still says who is coming.", "已开启。不用对方按“好”就能连接，阿洛还是会说是谁来了。"],
+  unattended_ask: ["Ask to allow it", "请对方同意开启"],
+  unattended_stop: ["Turn it off", "关闭"],
+  unattended_sent: ["Their PC is asking now. Someone there has to press Yes.", "对方的电脑正在询问，需要有人按“好”。"],
+  unattended_stopped: ["Turned off.", "已关闭。"],
+
+  // passkey
+  passkey_title: ["Set up a passkey", "设置通行密钥"],
+  passkey_why: ["Connecting to someone's PC and changing who's in the family need more than your email. A passkey uses this device's fingerprint, face or PIN. You set it up once.",
+    "连接对方的电脑、更改家庭成员，光有邮箱还不够。通行密钥用这台设备的指纹、人脸或 PIN 码来确认是你本人，只需要设置一次。"],
+  passkey_make: ["Set it up", "开始设置"],
+  passkey_confirm_title: ["Confirm it's you", "确认是你本人"],
+  passkey_confirm: ["Use your fingerprint, face or device PIN.", "请用指纹、人脸或设备的 PIN 码确认。"],
+  passkey_go: ["Continue", "继续"],
+  passkey_done: ["Passkey ready", "通行密钥设置好了"],
+  passkey_add: ["Add a passkey", "添加通行密钥"],
+  passkey_add_note: ["Add one on a second device too, so losing your phone doesn't lock you out.", "最好在另一台设备上也加一个，这样丢了手机也不会进不来。"],
+  passkey_failed: ["That didn't work. Please try again.", "没有成功，请再试一次。"],
+  passkey_unsupported: ["This browser can't use passkeys. Open the app in an up-to-date Chrome, Safari or Edge.", "这个浏览器不支持通行密钥，请用新版的 Chrome、Safari 或 Edge 打开。"],
 
   // device settings
   settings_saved_online: ["Saved. Their PC has the new settings.", "已保存，对方电脑已经用上新设置了。"],
@@ -188,7 +211,6 @@ const WORDS = {
   font_size: ["Text size", "字体大小"],
   scan_interval: ["Scam check every (seconds)", "每隔多久查一次诈骗（秒）"],
   daily_cap: ["Daily spending cap (US$)", "每天花费上限（美元）"],
-  change_remote: ["Change remote access details", "修改远程连接信息"],
   confirm_disconnect: [(n) => `Disconnect ${n}'s PC? The helper on it will stop working until it's added again.`,
     (n) => `要断开${n}的电脑吗？断开后，那台电脑上的阿洛会停止工作，直到重新添加。`],
   disconnect_pc: ["Disconnect this PC", "断开这台电脑"],
@@ -287,8 +309,62 @@ async function api(path, options = {}) {
   const res = await fetch(path, init);
   if (res.status === 401 && !options.allow401) { state.me = null; renderSignIn(); throw new Error(t("signed_out")); }
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.detail || t("went_wrong", res.status));
-  return data;
+  if (res.ok) return data;
+  // needs the passkey: get it, then do the same thing again
+  if ((data.code === "passkey_use" || data.code === "passkey_add") && !options.retried) {
+    if (await passkeyStep(data.code === "passkey_add" ? "add" : "use")) return api(path, { ...options, retried: true });
+    throw new Error(t("passkey_failed"));
+  }
+  throw Object.assign(new Error(data.detail || t("went_wrong", res.status)), { code: data.code, status: res.status });
+}
+
+// ---------- passkeys ----------
+
+const toBytes = (s) => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
+const fromBytes = (b) => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+
+async function runPasskey(kind) {
+  const o = await api("/api/passkeys/options", { method: "POST", body: { for: kind }, retried: kind === "use" });
+  o.challenge = toBytes(o.challenge);
+  for (const c of o.excludeCredentials || []) c.id = toBytes(c.id);
+  for (const c of o.allowCredentials || []) c.id = toBytes(c.id);
+  let body;
+  if (kind === "add") {
+    o.user.id = toBytes(o.user.id);
+    const c = await navigator.credentials.create({ publicKey: o });
+    body = { clientDataJSON: fromBytes(c.response.clientDataJSON), attestationObject: fromBytes(c.response.attestationObject),
+      transports: c.response.getTransports ? c.response.getTransports() : [] };
+    body = { id: c.id, rawId: fromBytes(c.rawId), type: c.type, clientExtensionResults: {}, response: body };
+  } else {
+    const c = await navigator.credentials.get({ publicKey: o });
+    body = { clientDataJSON: fromBytes(c.response.clientDataJSON), authenticatorData: fromBytes(c.response.authenticatorData),
+      signature: fromBytes(c.response.signature), userHandle: c.response.userHandle ? fromBytes(c.response.userHandle) : undefined };
+    body = { id: c.id, rawId: fromBytes(c.rawId), type: c.type, clientExtensionResults: {}, response: body };
+  }
+  await api(`/api/passkeys/${kind}`, { method: "POST", body, retried: true });
+}
+
+// A small card over whatever is open. Browsers want a fresh press before they show the passkey prompt,
+// so this is a button rather than a prompt out of nowhere. Gives true once it's done.
+function passkeyStep(kind) {
+  return new Promise((resolve) => {
+    const old = $("#confirm-you");
+    if (old) old.remove();
+    const finish = (ok) => { box.remove(); resolve(ok); };
+    const status = h("p", { class: "muted small", role: "status" }, " ");
+    const go = h("button", { class: "primary", type: "button", onclick: async () => {
+      if (!window.PublicKeyCredential) { status.textContent = t("passkey_unsupported"); return; }
+      go.disabled = true;
+      try { await runPasskey(kind); if (kind === "add") toast(t("passkey_done")); if (state.me) state.me.helper.passkey = true; finish(true); }
+      catch (err) { console.info("passkey:", err && err.name, err && err.message); status.textContent = t("passkey_failed"); go.disabled = false; }
+    } }, t(kind === "add" ? "passkey_make" : "passkey_go"));
+    const box = h("div", { id: "confirm-you", class: "over" }, h("div", { class: "sheet-body stack", role: "dialog", "aria-modal": "true" },
+      h("h2", {}, t(kind === "add" ? "passkey_title" : "passkey_confirm_title")),
+      h("p", {}, t(kind === "add" ? "passkey_why" : "passkey_confirm")), status,
+      h("div", { class: "row" }, go, h("button", { type: "button", onclick: () => finish(false) }, t("cancel")))));
+    document.body.append(box);
+    go.focus();
+  });
 }
 
 function toast(text) {
@@ -567,37 +643,63 @@ function addPc() {
   code.focus();
 }
 
+// Ask the PC, wait for the Yes, show the ID and this visit's password, and say when it's over.
 async function connect(d) {
-  try {
-    const [r, remote] = await Promise.all([
-      api(`/api/devices/${d.id}/connect`, { method: "POST", body: {} }),
-      api(`/api/devices/${d.id}/remote`)]);
-    if (!remote.rustdesk_id) return remoteSetup(d);
-    const copy = h("button", { onclick: async () => { await navigator.clipboard.writeText(remote.password || ""); toast(t("password_copied")); } }, t("copy_password"));
-    openSheet(h("div", { class: "stack" },
-      h("h2", {}, t("connect_to", d.person_name)),
-      h("p", {}, r.announced ? t("announced") : t("not_announced")),
-      h("p", {}, t("rustdesk_id_is"), h("code", {}, remote.rustdesk_id)),
-      remote.password ? h("p", {}, t("password_is"), h("code", {}, remote.password)) : h("p", { class: "muted" }, t("no_password")),
-      h("div", { class: "row" },
-        h("a", { class: "btn primary", href: `rustdesk://connection/new/${encodeURIComponent(remote.rustdesk_id)}` }, t("open_rustdesk")), copy),
-      h("p", { class: "muted small" }, t("first_time_rustdesk")),
-      h("button", { onclick: closeSheet }, t("done"))));
-  } catch (err) { toast(err.message); }
+  const body = h("div", { class: "stack" });
+  const close = h("button", { type: "button" }, t("cancel"));
+  let id = 0, over = false;
+  const show = (...rows) => body.replaceChildren(...rows);
+  const again = h("button", { class: "primary", type: "button", onclick: () => { closeSheet(); connect(d); } }, t("help_try_again"));
+  const end = async () => { over = true; closeSheet(); if (id) await api(`/api/help/${id}/end`, { method: "POST", body: {} }).catch(() => {}); };
+  close.onclick = end;
+  const remote = d.report && d.report.remote;
+  if (!remote || !remote.available) {
+    close.textContent = t("done"); close.onclick = closeSheet;
+    return openSheet(h("div", { class: "stack" }, h("h2", {}, t("help_title", d.person_name)), h("p", {}, t("help_not_set_up")), close));
+  }
+  try { id = (await api(`/api/devices/${d.id}/connect`, { method: "POST", body: {} })).id; }
+  catch (err) { return toast(err.code === "pc_offline" ? t("pc_offline") : err.message); }
+  show(h("p", {}, t(remote.unattended ? "help_asking_open" : "help_asking", d.person_name)), h("div", { class: "waiting", role: "status" }, h("i", {}), h("i", {}), h("i", {})));
+  openSheet(h("div", { class: "stack" }, h("h2", {}, t("help_title", d.person_name)), body, close));
+  $("#sheet").onclick = null; // a tap outside must not lose the password or leave the PC open
+
+  let was = "asking";
+  while (!over) {
+    let v;
+    try { v = await api(`/api/help/${id}${was === "open" ? "?only-state=1" : ""}`); }
+    catch (err) { if ([401, 403, 404].includes(err.status) || err.message === t("signed_out")) v = { state: "ended" }; else v = { state: was }; } // a blip: keep looking
+    if (over) return;
+    if (v.state !== was) {
+      was = v.state;
+      if (was === "open") {
+        const copy = h("button", { type: "button", onclick: async () => { await navigator.clipboard.writeText(v.password); toast(t("password_copied")); } }, t("copy_password"));
+        show(h("p", {}, t("help_open")),
+          h("div", {}, h("div", { class: "muted small" }, t("rustdesk_id_is")), h("code", {}, v.rustdesk_id)),
+          h("div", {}, h("div", { class: "muted small" }, t("help_password")), h("code", {}, v.password)),
+          h("div", { class: "row" },
+            h("a", { class: "btn primary", href: `rustdesk://connection/new/${encodeURIComponent(v.rustdesk_id)}` }, t("open_rustdesk")), copy),
+          h("p", { class: "muted small" }, t("first_time_rustdesk")));
+        close.textContent = t("help_finish");
+      } else {
+        const said = { declined: t("help_declined", d.person_name), no_answer: t("help_no_answer"), unavailable: t("help_not_set_up"), failed: t("help_failed"), ended: t("help_ended") };
+        show(h("p", {}, said[was] || t("help_ended")), was === "unavailable" ? "" : again);
+        close.textContent = t("done"); close.onclick = closeSheet;
+        return;
+      }
+    }
+    await new Promise((r) => setTimeout(r, was === "open" ? 5000 : 1500));
+  }
 }
 
-function remoteSetup(d) {
-  const id = h("input", { placeholder: t("rustdesk_id_placeholder"), required: true });
-  const pw = h("input", { type: "password", placeholder: t("rustdesk_pw_placeholder") });
-  openSheet(h("form", { class: "stack", onsubmit: async (e) => {
-      e.preventDefault();
-      await api(`/api/devices/${d.id}/remote`, { method: "POST", body: { rustdesk_id: id.value, password: pw.value } });
-      closeSheet(); toast(t("saved")); load();
-    } },
-    h("h2", {}, t("remote_not_set")),
-    h("p", { class: "muted" }, t("remote_intro")),
-    h("label", {}, t("rustdesk_id")), id, h("label", {}, t("password")), pw,
-    h("button", { class: "primary" }, t("save")), h("button", { type: "button", onclick: closeSheet }, t("cancel"))));
+function unattendedView(d) {
+  const remote = d.report && d.report.remote;
+  if (!remote || !remote.available) return null;
+  const ask = async (on) => {
+    try { await api(`/api/devices/${d.id}/unattended`, { method: "POST", body: { on } }); toast(t(on ? "unattended_sent" : "unattended_stopped")); }
+    catch (err) { toast(err.code === "pc_offline" ? t("pc_offline") : err.message); }
+  };
+  return h("div", { class: "stack" }, h("h3", {}, t("unattended_h")), h("p", { class: "muted small" }, t(remote.unattended ? "unattended_on" : "unattended_off")),
+    h("button", { type: "button", onclick: () => ask(!remote.unattended) }, t(remote.unattended ? "unattended_stop" : "unattended_ask")));
 }
 
 function deviceSettings(d) {
@@ -669,10 +771,10 @@ function deviceSettings(d) {
     ...number("scan_interval_seconds", t("scan_interval"), { min: 20, max: 3600 }),
     h("label", {}, t("daily_cap")), cap,
     h("button", { class: "primary" }, t("save")),
-    h("button", { type: "button", onclick: () => remoteSetup(d) }, t("change_remote")),
+    unattendedView(d),
     family().role === "owner" ? h("button", { type: "button", class: "danger", onclick: async () => {
       if (!confirm(t("confirm_disconnect", d.person_name))) return;
-      await api(`/api/devices/${d.id}`, { method: "DELETE" }); closeSheet(); load();
+      try { await api(`/api/devices/${d.id}`, { method: "DELETE" }); closeSheet(); load(); } catch (err) { toast(err.message); }
     } }, t("disconnect_pc")) : null,
     h("button", { type: "button", onclick: closeSheet }, t("cancel")));
   openSheet(form);
@@ -680,10 +782,10 @@ function deviceSettings(d) {
 
 // ---------- activity ----------
 
-const QUIET = ["question", "device_added", "device_removed", "remote_viewed", "connect", "command", "history_cleared"];
+const QUIET = ["question", "device_added", "device_removed", "remote_viewed", "connect", "visit", "unattended", "passkey_added", "command", "history_cleared"];
 const ICONS = { scam: "⚠️", alert: "🔔", help: "🙋", call_helper: "🙋", question: "💬", connect: "🖥️", cap: "💳",
   device_added: "➕", device_removed: "➖", remote_viewed: "🔑", summary: "📋", error: "❗",
-  cap_warning: "💳", offline: "💤", self_test: "🩺", command: "🛠️", turned_off: "⏻", history_cleared: "🧹", safety_off: "🛡️", remote_changed: "🔑" };
+  cap_warning: "💳", offline: "💤", self_test: "🩺", command: "🛠️", turned_off: "⏻", history_cleared: "🧹", safety_off: "🛡️", visit: "🖥️", unattended: "🖥️", passkey_added: "🔑" };
 
 function eventRow(e) {
   return h("div", { class: `event ${e.id > state.lastRead && !QUIET.includes(e.kind) ? "unread" : ""} ${e.urgent ? "urgent" : ""}` },
@@ -725,7 +827,7 @@ function renderFamily() {
       h("div", { class: "grow" }, h("div", { class: "title" }, m.name || m.email, m.id === me.id ? t("you_suffix") : ""),
         h("div", { class: "muted small" }, `${m.email} · ${roleName(m.role)}`)),
       owner && m.id !== me.id ? h("div", { class: "row" },
-        m.role !== "owner" ? h("button", { onclick: async () => { await api(`/api/families/${f.id}/members/${m.id}/owner`, { method: "POST", body: {} }); load(); } }, t("make_owner")) : null,
+        m.role !== "owner" ? h("button", { onclick: async () => { try { await api(`/api/families/${f.id}/members/${m.id}/owner`, { method: "POST", body: {} }); load(); } catch (err) { toast(err.message); } } }, t("make_owner")) : null,
         h("button", { class: "danger", onclick: async () => {
           if (!confirm(t("confirm_remove", m.name || m.email))) return;
           try { await api(`/api/families/${f.id}/members/${m.id}`, { method: "DELETE" }); load(); } catch (err) { toast(err.message); }
@@ -745,6 +847,8 @@ function renderFamily() {
         e.preventDefault(); await api("/api/me", { method: "PATCH", body: { name: myName.value } }); toast(t("saved")); load();
       } }, h("label", {}, t("your_name")), myName, h("button", {}, t("save")),
       h("p", { class: "muted small" }, t("signed_in_as", me.email))),
+    h("div", { class: "card stack" }, h("p", { class: "muted small" }, t(me.passkey ? "passkey_add_note" : "passkey_why")),
+      h("button", { onclick: async () => { if (await passkeyStep("add")) load(); } }, t(me.passkey ? "passkey_add" : "passkey_title"))),
     h("div", { class: "row" },
       state.me.push.configured && "PushManager" in window ? h("button", { onclick: enablePush }, t("test_notifications")) : null,
       h("button", { onclick: async () => { await api("/api/auth/logout", { method: "POST", body: {} }); location.reload(); } }, t("sign_out")),

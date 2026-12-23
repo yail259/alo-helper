@@ -27,10 +27,16 @@
 !macro NSIS_HOOK_POSTINSTALL
   ; start Alo when she signs in
   CreateShortCut "$SMSTARTUP\Alo.lnk" "$INSTDIR\Alo.exe" "--startup"
-  ; remote help (RustDesk), once, on a full install: needs Windows' OK, so never during a silent update
+  ; remote help (RustDesk, kept off until the family is let in), on a full install: needs Windows' OK, so
+  ; never during a silent update
   IfSilent alo_rd_done
-  IfFileExists "$PROGRAMFILES64\RustDesk\rustdesk.exe" alo_rd_done
   IfFileExists "$INSTDIR\rustdesk\rustdesk.msi" 0 alo_rd_done
+  IfFileExists "$PROGRAMFILES64\Alo Remote Help\gate.ps1" alo_rd_setup
+  IfFileExists "$PROGRAMFILES64\RustDesk\rustdesk.exe" 0 alo_rd_setup
+    ; somebody already uses RustDesk here: Alo would change how it works, so ask
+    MessageBox MB_YESNO|MB_ICONQUESTION "RustDesk is already on this computer. Shall Alo look after it?$\r$\n$\r$\nYes: it stays off, and the family connects from the Alo app after someone here says yes. The RustDesk password set before stops working.$\r$\nNo: Alo leaves it alone, and can't offer remote help." IDYES alo_rd_setup
+    Goto alo_rd_done
+  alo_rd_setup:
     DetailPrint "Setting up remote help, so your family can help from afar. Windows will ask if this is OK: press Yes."
     ReadEnvStr $0 USERDOMAIN
     ReadEnvStr $1 USERNAME
@@ -48,6 +54,11 @@
   ${If} $DeleteAppDataCheckboxState = 1
   ${AndIf} $UpdateMode <> 1
     ExecWait '"$INSTDIR\Alo.exe" --forget'
+  ${EndIf}
+  ; remote help goes with Alo (Windows asks once). If they say no, it stays switched off.
+  ${If} $UpdateMode <> 1
+  ${AndIf} ${FileExists} "$PROGRAMFILES64\Alo Remote Help\gate.ps1"
+    ExecShellWait "runas" "powershell.exe" '-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "$PROGRAMFILES64\Alo Remote Help\gate.ps1" -Do remove' SW_HIDE
   ${EndIf}
 !macroend
 

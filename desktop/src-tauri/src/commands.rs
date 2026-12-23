@@ -36,6 +36,7 @@ pub fn handler() -> impl Fn(tauri::ipc::Invoke) -> bool + Send + Sync + 'static 
         words,
         hit_rects,
         menu_pick,
+        stop_help,
     ]
 }
 
@@ -138,6 +139,13 @@ fn finish_talking(core: C) {
 #[tauri::command]
 fn stop_now(core: C) {
     core.inner().stop_now();
+}
+
+/// Stop on the "your family is helping" bar.
+#[tauri::command]
+fn stop_help(core: C) {
+    let core = core.inner().clone();
+    std::thread::spawn(move || core.end_visit(true));
 }
 
 #[tauri::command]

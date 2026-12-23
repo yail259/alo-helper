@@ -34,7 +34,7 @@ export function faceFixture(name: string, lang: Lang, fs: number): FaceState {
 
 export const panelFixtures = [
   'listening', 'partial', 'asked', 'streaming', 'answer', 'answer-highlight', 'long', 'typing', 'didnt-catch',
-  'mic-muted', 'doing', 'sent', 'message', 'confirm', 'warning',
+  'mic-muted', 'doing', 'sent', 'message', 'confirm', 'help', 'unattended', 'warning',
 ] as const;
 
 export function panelFixture(name: string, lang: Lang, fs: number): PanelState {
@@ -61,13 +61,18 @@ export function panelFixture(name: string, lang: Lang, fs: number): PanelState {
     case 'message': return { ...base, text: t('msg_from', lang, { who: helper, text: lang === 'zh' ? '妈，我晚上七点给您打电话。' : 'Hi Mum, I will call you at seven tonight.' }), canRepeat: true };
     case 'confirm': return { ...base, heard: q, text: t('looking_say', lang),
       confirm: { description: lang === 'zh' ? '点“发送”按钮，把邮件发给小明' : 'Click the Send button to send the email to Sam', allowVoice: true } };
+    case 'help':
+    case 'unattended': {
+      const v = { who: helper }, k = name === 'help' ? 'help' : 'unattended';
+      return { ...base, text: '', confirm: { title: t(k + '_title', lang, v), description: t(k + '_ask', lang, v), yes: t(k + '_yes', lang), allowVoice: false } };
+    }
     case 'warning': return { ...base, heard: q, text: '',
       warning: { title: t('scam_title', lang), text: (lang === 'zh' ? '这个网页说您的电脑中了病毒，要您打电话。真正的公司不会这样做。' : 'This page says your computer has a virus and asks you to call a number. Real companies never do this.') + '\n\n' + t('scam_rules', lang, { helper }) } };
   }
   return { ...base, text: t('greet_panel', lang) };
 }
 
-export const pillFixtures = ['listen', 'hold', 'think'] as const;
+export const pillFixtures = ['listen', 'hold', 'think', 'help'] as const;
 export function pillFixture(name: string, lang: Lang, fs: number): PillState {
   return { state: (pillFixtures as readonly string[]).includes(name) ? (name as PillState['state']) : 'listen', lang, fontSize: fs };
 }

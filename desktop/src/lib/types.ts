@@ -28,12 +28,12 @@ export interface PanelState {
   canRepeat: boolean;
   lang: Lang;
   fontSize: number;
-  confirm?: { description: string; allowVoice: boolean } | null;
+  confirm?: { description: string; allowVoice: boolean; title?: string | null; yes?: string | null } | null;
   warning?: { title: string; text: string } | null;
 }
 
 export interface PillState {
-  state: 'off' | 'listen' | 'hold' | 'think';
+  state: 'off' | 'listen' | 'hold' | 'think' | 'help';
   lang: Lang;
   fontSize: number;
 }

@@ -11,6 +11,7 @@
 
 pub mod crash;
 pub mod dpapi;
+pub mod gate;
 pub mod keepalive;
 pub mod volume;
 pub mod window;

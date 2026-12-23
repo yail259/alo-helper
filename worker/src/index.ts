@@ -15,6 +15,7 @@
  */
 import { DB } from "./db";
 import { outbox, pushConfigured, type PushSub } from "./notify";
+import * as passkeys from "./passkeys";
 import { open, seal } from "./secret";
 import { summarise, type ActivityRow } from "./stats";
 import {
@@ -111,7 +112,7 @@ const HOURS_RE = /^([01]\d|2[0-3]):[0-5]\d-([01]\d|2[0-3]):[0-5]\d$/;
 const PC_EDITABLE = ["language", "wake_word", "speech_speed", "font_size", "chimes", "alo_volume", "end_pause",
 	"interrupt", "auto_volume", "help_key", "sentence_gap", "mic_device", "speaker_device", "quiet_hours", "night_quieter"];
 // Events that are just a record (no notification, not counted as unread)
-const QUIET_KINDS = ["question", "device_added", "device_removed", "remote_viewed", "connect", "command"];
+const QUIET_KINDS = ["question", "device_added", "device_removed", "remote_viewed", "connect", "visit", "unattended", "passkey_added", "command"];
 
 export function estimateCost(model: string, usage: Row): number {
 	const [pIn, pOut, pWrite, pRead] = PRICES[model] ?? PRICES["claude-opus-5-5"];
@@ -230,12 +231,16 @@ class Ctx {
 
 	// ---------------- helper authentication ----------------
 
+	/** The hash of this sign-in's token, once currentHelper has checked it. */
+	session = "";
+
 	async currentHelper(): Promise<Row> {
 		const token = cookie(this.request, "hs");
 		if (token) {
+			this.session = await sha(token);
 			const row = await this.db.one(
 				"SELECT h.* FROM sessions s JOIN helpers h ON h.id=s.helper_id WHERE s.token_hash=? AND s.expires>?",
-				await sha(token),
+				this.session,
 				now(),
 			);
 			if (row) {
@@ -251,6 +256,19 @@ class Ctx {
 		const helper = await this.currentHelper();
 		if (!(this.request.headers.get("content-type") ?? "").startsWith("application/json")) throw new HttpError(415, "send JSON");
 		return helper;
+	}
+
+	/** A write that needs the passkey as well: remote help, and who is in the family. */
+	async protectedWrite(): Promise<Row> {
+		const helper = await this.currentHelper();
+		if (this.request.method !== "DELETE" && !(this.request.headers.get("content-type") ?? "").startsWith("application/json"))
+			throw new HttpError(415, "send JSON");
+		await passkeys.requireVerified(this.db, helper, this.session);
+		return helper;
+	}
+
+	get site(): passkeys.Site {
+		return passkeys.siteOf(this.publicUrl);
 	}
 
 	async membership(helperId: number, familyId: number): Promise<string> {
@@ -310,8 +328,6 @@ class Ctx {
 			week: days.map((x) => ({ day: x.day, requests: x.r, cost: round4(x.c) })),
 			daily_cap_usd: d.daily_cap_usd,
 			settings: settingsOf(d),
-			rustdesk_id: d.rustdesk_id,
-			has_remote_password: Boolean(d.rustdesk_password_enc),
 			last_question: lastQ ?? null,
 			report: await this.reports(d.id),
 		};
@@ -319,7 +335,7 @@ class Ctx {
 
 	/** The latest self-test and device list the PC sent (POST /api/device/report), with when they arrived. */
 	async reports(deviceId: number): Promise<Row> {
-		const out: Row = { self_test: null, devices: null };
+		const out: Row = { self_test: null, devices: null, remote: null };
 		for (const r of await this.db.q("SELECT kind, data, at FROM device_reports WHERE device_id=?", deviceId))
 			if (r.kind in out) out[r.kind] = { ...JSON.parse(r.data), at: r.at };
 		return out;
@@ -395,15 +411,13 @@ class Ctx {
 			await this.sendLive(d.id, { type: "settings", ...(await this.deviceConfig(d)) });
 	}
 
-	async storeRemote(deviceId: number, rustdeskId: string, password: string): Promise<void> {
-		const secret = this.env.SECRET_KEY;
-		const sealed = password && secret ? await seal(secret, password) : null;
-		await this.db.run(
-			"UPDATE devices SET rustdesk_id=?, rustdesk_password_enc=? WHERE id=?",
-			rustdeskId.replace(/[^\w-]/g, "").slice(0, 40) || null,
-			sealed,
-			deviceId,
-		);
+	/** Ends every visit in progress that matches; the PC switches RustDesk off. */
+	async endVisits(where: string, ...args: unknown[]): Promise<void> {
+		const open = await this.db.q(`SELECT id, device_id FROM help_visits WHERE state IN ('asking','open') AND ${where}`, ...args);
+		for (const v of open) {
+			await this.db.run("UPDATE help_visits SET state='ended', password_enc=NULL, updated=? WHERE id=?", now(), v.id);
+			await this.sendLive(v.device_id, { type: "help_end", id: v.id });
+		}
 	}
 
 	// ---------------- device side ----------------
@@ -541,7 +555,7 @@ on("POST", "/auth/verify", async (c) => {
 		await c.db.run("INSERT OR IGNORE INTO memberships VALUES (?,?,'helper')", inv.family_id, helperId);
 	await c.db.run("DELETE FROM invites WHERE email=?", email);
 	const session = newToken();
-	await c.db.run("INSERT INTO sessions VALUES (?,?,?)", await sha(session), helperId, now() + SESSION_DAYS * 86400);
+	await c.db.run("INSERT INTO sessions (token_hash, helper_id, expires) VALUES (?,?,?)", await sha(session), helperId, now() + SESSION_DAYS * 86400);
 	const secure = c.publicUrl.startsWith("https://") ? "; Secure" : "";
 	return new Response(null, {
 		status: 303,
@@ -585,7 +599,7 @@ on("GET", "/api/me", async (c) => {
 		families.push({ id: m.id, name: m.name, role: m.role, unread, members, invites, devices });
 	}
 	return json({
-		helper: { id: helper.id, email: helper.email, name: helper.name },
+		helper: { id: helper.id, email: helper.email, name: helper.name, passkey: Boolean(await c.db.one("SELECT 1 FROM passkeys WHERE helper_id=?", helper.id)) },
 		families,
 		push: { configured: pushConfigured(c.env), public_key: c.env.VAPID_PUBLIC_KEY ?? "" },
 	});
@@ -619,7 +633,7 @@ on("PATCH", "/api/families/:fid", async (c, fid) => {
 });
 
 on("POST", "/api/families/:fid/invites", async (c, fid) => {
-	const helper = await c.helperWrite();
+	const helper = await c.protectedWrite();
 	await c.requireOwner(helper.id, fid);
 	const email = str((await bodyOf(c.request)).email).trim().toLowerCase();
 	if (!EMAIL_RE.test(email)) throw new HttpError(400, "Please check the email address.");
@@ -639,19 +653,20 @@ on("POST", "/api/families/:fid/invites", async (c, fid) => {
 });
 
 on("POST", "/api/families/:fid/members/:hid/owner", async (c, fid, hid) => {
-	const helper = await c.helperWrite();
+	const helper = await c.protectedWrite();
 	await c.requireOwner(helper.id, fid);
 	await c.db.run("UPDATE memberships SET role='owner' WHERE family_id=? AND helper_id=?", fid, hid);
 	return json({ ok: true });
 });
 
 on("DELETE", "/api/families/:fid/members/:hid", async (c, fid, hid) => {
-	const helper = await c.currentHelper();
+	const helper = await c.protectedWrite();
 	await c.membership(helper.id, fid);
 	if (hid !== helper.id) await c.requireOwner(helper.id, fid);
 	const owners = (await c.db.q("SELECT helper_id FROM memberships WHERE family_id=? AND role='owner'", fid)).map((o) => o.helper_id);
 	if (owners.length === 1 && owners[0] === hid) throw new HttpError(400, "The family needs an owner. Make someone else an owner first.");
 	await c.db.run("DELETE FROM memberships WHERE family_id=? AND helper_id=?", fid, hid);
+	await c.endVisits("helper_id=? AND device_id IN (SELECT id FROM devices WHERE family_id=?)", hid, fid);
 	await c.sendSettingsToFamily(fid);
 	return json({ ok: true });
 });
@@ -752,6 +767,7 @@ on("PATCH", "/api/devices/:did", async (c, did) => {
 	const body = await bodyOf(c.request);
 	const before: Row = settingsOf(d);
 	const settings = cleanSettings(savedSettings(d), body.settings);
+	if (Object.keys(PROTECTIONS).some((k) => before[k] && (settings as Row)[k] === false)) await passkeys.requireVerified(c.db, helper, c.session);
 	const person = str(body.person_name ?? d.person_name).trim().slice(0, 40) || d.person_name;
 	let cap = d.daily_cap_usd;
 	if ("daily_cap_usd" in body) {
@@ -771,10 +787,11 @@ on("PATCH", "/api/devices/:did", async (c, did) => {
 });
 
 on("DELETE", "/api/devices/:did", async (c, did) => {
-	const helper = await c.currentHelper();
+	const helper = await c.protectedWrite();
 	const d = await c.deviceForHelper(did, helper.id);
 	await c.requireOwner(helper.id, d.family_id);
-	await c.db.run("UPDATE devices SET status='revoked', rustdesk_password_enc=NULL WHERE id=?", did);
+	await c.endVisits("device_id=?", did);
+	await c.db.run("UPDATE devices SET status='revoked' WHERE id=?", did);
 	try {
 		await c.link(did).revoke();
 	} catch (e) {
@@ -784,41 +801,133 @@ on("DELETE", "/api/devices/:did", async (c, did) => {
 	return json({ ok: true });
 });
 
-const connectingNotice = (helper: Row) => ({
-	type: "announce",
-	text: `${helper.name || "Your helper"} is connecting to help you. You'll see the mouse move by itself. That's them.`,
-});
+// ---------------- remote help ----------------
+// RustDesk on their PC is off. A family member asks (with their passkey), the person at the PC presses Yes,
+// the PC switches RustDesk on with a password made for this visit, and off again when it's over.
 
-on("GET", "/api/devices/:did/remote", async (c, did) => {
-	const helper = await c.currentHelper();
-	const d = await c.deviceForHelper(did, helper.id);
-	const secret = c.env.SECRET_KEY;
-	const password = d.rustdesk_password_enc && secret ? await open(secret, d.rustdesk_password_enc) : null;
-	// Whoever can read this can take over the screen, so it is never quiet: the PC says it aloud and the
-	// rest of the family is told.
-	await c.sendLive(did, connectingNotice(helper));
-	await c.addEvent(d.family_id, did, "remote_viewed", `${who(helper)} opened remote help for ${d.person_name}'s PC`,
-		"If you didn't expect this, call them, and check who is in your family group.", { except: helper.id });
-	return json({ rustdesk_id: d.rustdesk_id, password });
-});
-
-on("POST", "/api/devices/:did/remote", async (c, did) => {
-	// For PCs where the installer couldn't set RustDesk up: enter the details by hand.
-	const helper = await c.helperWrite();
-	const d = await c.deviceForHelper(did, helper.id);
-	const body = await bodyOf(c.request);
-	await c.storeRemote(did, str(body.rustdesk_id), str(body.password));
-	await c.addEvent(d.family_id, did, "remote_changed", `${who(helper)} changed the remote help details for ${d.person_name}'s PC`, "", { except: helper.id });
-	return json(await c.deviceSummary((await c.db.one("SELECT * FROM devices WHERE id=?", did))!));
-});
+const ASK_SECONDS = 130; // the card on the PC gives up a little sooner
+const VISIT_SECONDS = 2 * 3600; // the PC ends it by itself then too
+const whoIsIt = (helper: Row) => helper.name || helper.email;
 
 on("POST", "/api/devices/:did/connect", async (c, did) => {
-	const helper = await c.helperWrite();
+	const helper = await c.protectedWrite();
 	const d = await c.deviceForHelper(did, helper.id);
-	const name = helper.name || "Your helper";
-	const announced = await c.link(did).online(); // the notice itself goes out with the password, below in /remote
-	await c.addEvent(d.family_id, did, "connect", `${name} connected to ${d.person_name}'s PC`, "", { push: false });
-	return json({ announced, rustdesk_id: d.rustdesk_id });
+	const remote = (await c.reports(did)).remote;
+	if (!remote?.available) throw new HttpError(409, "Remote help isn't set up on that PC.", "help_not_set_up");
+	if (!(await c.link(did).online())) throw new HttpError(409, "Their PC is offline.", "pc_offline");
+	if (!(await c.db.rateOk(`help:${did}`, 12, 3600))) throw new HttpError(429, "Too many requests to this PC. Please wait a while, or call them.");
+	await c.endVisits("device_id=?", did); // one visit at a time
+	const id = await c.db.insert("INSERT INTO help_visits (device_id, helper_id, state, created, updated) VALUES (?,?,'asking',?,?)", did, helper.id, now(), now());
+	await c.sendLive(did, { type: "help_ask", id, from: whoIsIt(helper).slice(0, 60) });
+	await c.addEvent(d.family_id, did, "connect", `${who(helper)} asked to connect to ${d.person_name}'s PC`,
+		"If you didn't expect this, call them, and check who is in your family group.", { except: helper.id });
+	return json({ id });
+});
+
+/** A visit, for the one person who asked for it. */
+async function visitOf(c: Ctx, id: number, helper: Row): Promise<Row> {
+	const v = await c.db.one("SELECT * FROM help_visits WHERE id=? AND helper_id=?", id, helper.id);
+	if (!v) throw new HttpError(404, "Not Found");
+	await c.deviceForHelper(v.device_id, helper.id); // still in the family
+	const old = now() - v.created;
+	if ((v.state === "asking" && old > ASK_SECONDS) || (v.state === "open" && old > VISIT_SECONDS)) {
+		await c.endVisits("id=?", id);
+		return { ...v, state: v.state === "asking" ? "no_answer" : "ended", password_enc: null };
+	}
+	return v;
+}
+
+on("GET", "/api/help/:id", async (c, id) => {
+	const v = await visitOf(c, id, await c.currentHelper());
+	if (v.state !== "open" || c.url.searchParams.has("only-state")) return json({ state: v.state });
+	await passkeys.requireVerified(c.db, { id: v.helper_id }, c.session); // the sign-in that asked, not just the account
+	return json({ state: v.state, rustdesk_id: v.rustdesk_id, password: v.password_enc && c.env.SECRET_KEY ? await open(c.env.SECRET_KEY, v.password_enc) : null });
+});
+
+on("POST", "/api/help/:id/end", async (c, id) => {
+	await visitOf(c, id, await c.helperWrite());
+	await c.endVisits("id=?", id);
+	return json({ ok: true });
+});
+
+// "Connect when nobody's there": asked here, but decided on the PC itself, by someone pressing Yes. Switching it
+// back off needs nobody.
+on("POST", "/api/devices/:did/unattended", async (c, did) => {
+	const helper = await c.protectedWrite();
+	const d = await c.deviceForHelper(did, helper.id);
+	const wanted = (await bodyOf(c.request)).on === true;
+	if (!(await c.db.rateOk(`unattended:${did}`, 10, 3600))) throw new HttpError(429, "Too many requests to this PC. Please wait a while.");
+	const sent = await c.sendLive(did, { type: "unattended", on: wanted, from: whoIsIt(helper).slice(0, 60) });
+	if (!sent) throw new HttpError(409, "Their PC is offline.", "pc_offline");
+	await c.addEvent(d.family_id, did, "unattended", wanted
+		? `${who(helper)} asked to connect to ${d.person_name}'s PC without anyone pressing Yes`
+		: `${who(helper)} switched off connecting without a Yes on ${d.person_name}'s PC`,
+		wanted ? "It only starts if someone at the PC agrees." : "", { except: helper.id });
+	return json({ sent });
+});
+
+// The PC's answers. A visit only moves forward: asking, then open or not, then ended.
+const HELP_ANSWERS: Record<string, string[]> = {
+	open: ["asking"],
+	declined: ["asking"],
+	no_answer: ["asking"],
+	unavailable: ["asking"],
+	failed: ["asking"],
+	ended: ["asking", "open"],
+};
+
+on("POST", "/api/device/help", async (c) => {
+	const d = await c.deviceFromToken(bearer(c.request));
+	const body = await bodyOf(c.request);
+	const state = str(body.state);
+	if (!Object.hasOwn(HELP_ANSWERS, state)) throw new HttpError(400, "unknown answer");
+	const v = await c.db.one("SELECT v.*, h.name, h.email FROM help_visits v JOIN helpers h ON h.id=v.helper_id WHERE v.id=? AND v.device_id=?", Number(body.id) || 0, d.id);
+	if (!v || !HELP_ANSWERS[state].includes(v.state) || (v.state === "asking" && now() - v.created > ASK_SECONDS + 100))
+		throw new HttpError(409, "that request is over");
+	let sealed: string | null = null, rid: string | null = null;
+	if (state === "open") {
+		rid = str(body.rustdesk_id).replace(/\D/g, "").slice(0, 16);
+		const password = str(body.password);
+		if (!rid || password.length < 12 || !c.env.SECRET_KEY) throw new HttpError(400, "send the ID and the password");
+		sealed = await seal(c.env.SECRET_KEY, password);
+	}
+	await c.db.run("UPDATE help_visits SET state=?, rustdesk_id=?, password_enc=?, updated=? WHERE id=?", state, rid, sealed, now(), v.id);
+	const name = whoIsIt(v), pc = `${d.person_name}'s PC`;
+	const said: Record<string, string> = {
+		open: `${name} was let in to ${pc}`,
+		declined: `${name} wasn't let in to ${pc}`,
+		ended: v.state === "open" ? `${name}'s visit to ${pc} ended` : "",
+	};
+	if (said[state]) await c.addEvent(d.family_id, d.id, "visit", said[state], "", { push: state === "open", except: v.helper_id });
+	return json({ ok: true });
+});
+
+// ---------------- passkeys ----------------
+
+on("POST", "/api/passkeys/options", async (c) => {
+	const helper = await c.helperWrite();
+	const kind = (await bodyOf(c.request)).for === "add" ? "add" : "use";
+	// the first passkey is free; another needs one you already have, or a stolen email could add its own
+	if (kind === "add" && (await c.db.one("SELECT 1 FROM passkeys WHERE helper_id=?", helper.id))) await passkeys.requireVerified(c.db, helper, c.session);
+	return json(await passkeys.options(c.db, c.site, helper, c.session, kind));
+});
+
+on("POST", "/api/passkeys/add", async (c) => {
+	const helper = await c.helperWrite();
+	if (await c.db.one("SELECT 1 FROM passkeys WHERE helper_id=?", helper.id)) await passkeys.requireVerified(c.db, helper, c.session);
+	await passkeys.add(c.db, c.site, helper, c.session, await bodyOf(c.request));
+	await outbox.email(c.env, helper.email, "A passkey was added to your Alo account",
+		"A passkey was just added to your Alo account. It allows remote help and changes to your family group.\n\nIf that wasn't you, someone may be reading your email: change its password, and ask whoever runs your Alo to remove the passkey.");
+	for (const m of await c.db.q("SELECT family_id FROM memberships WHERE helper_id=?", helper.id))
+		await c.addEvent(m.family_id, null, "passkey_added", `${who(helper)} set up a passkey`, "They can now connect to your family's PCs. If this surprises you, give them a ring.", { except: helper.id });
+	return json({ ok: true });
+});
+
+on("POST", "/api/passkeys/use", async (c) => {
+	const helper = await c.helperWrite();
+	if (!(await c.db.rateOk(`passkey:${helper.id}`, 30, 3600))) throw new HttpError(429, "Too many tries. Please wait a while.");
+	await passkeys.use(c.db, c.site, helper, c.session, await bodyOf(c.request));
+	return json({ ok: true });
 });
 
 // Fix-it commands the family can send to the PC over its live line. The PC answers a self-test with
@@ -867,7 +976,6 @@ on("POST", "/api/device/register", async (c) => {
 		now(),
 		now(),
 	);
-	await c.storeRemote(did, str(body.rustdesk_id), str(body.rustdesk_password));
 	return json({ token, match_code: code });
 });
 
@@ -892,16 +1000,6 @@ on("PATCH", "/api/device/settings", async (c) => {
 	return json({ ok: true, settings: { ...DEFAULT_SETTINGS, ...settings } });
 });
 
-on("POST", "/api/device/remote", async (c) => {
-	// The installer set RustDesk up again on this PC: its new ID and password.
-	const d = await c.deviceFromToken(bearer(c.request));
-	const body = await bodyOf(c.request);
-	const id = str(body.rustdesk_id), password = str(body.rustdesk_password);
-	if (!id || !password) throw new HttpError(400, "send the ID and the password");
-	await c.storeRemote(d.id, id, password);
-	return json({ ok: true });
-});
-
 on("POST", "/api/device/alert", async (c) => {
 	const d = await c.deviceFromToken(bearer(c.request));
 	if (!(await c.db.rateOk(`alert:${d.id}`, 20, 3600))) throw new HttpError(429, "too many alerts this hour");
@@ -915,7 +1013,8 @@ on("POST", "/api/device/alert", async (c) => {
 on("POST", "/api/device/forget", async (c) => {
 	// Alo was uninstalled with its data deleted: the PC leaves the family's list.
 	const d = await c.deviceFromToken(bearer(c.request));
-	await c.db.run("UPDATE devices SET status='revoked', rustdesk_password_enc=NULL WHERE id=?", d.id);
+	await c.endVisits("device_id=?", d.id);
+	await c.db.run("UPDATE devices SET status='revoked' WHERE id=?", d.id);
 	if (d.family_id)
 		await c.addEvent(d.family_id, d.id, "device_removed", `${d.person_name}'s PC was removed`, "Alo was uninstalled from it, with its data.", { push: false });
 	return json({ ok: true });
@@ -965,6 +1064,7 @@ export function cleanReport(kind: string, data: unknown): Row {
 			version: shortStr(d.version),
 		};
 	if (kind === "crash") return { line: str(d.line).slice(0, 300), version: shortStr(d.version) };
+	if (kind === "remote") return { available: d.available === true, unattended: d.unattended === true };
 	throw new HttpError(400, "unknown report");
 }
 
@@ -1402,6 +1502,8 @@ export async function checkQuietPcs(env: Env): Promise<number> {
 export default {
 	async scheduled(_event: ScheduledController, env: Env, ctx: ExecutionContext): Promise<void> {
 		ctx.waitUntil(checkQuietPcs(env));
+		const c = new Ctx(env, new Request(env.PUBLIC_URL || "https://alo.invalid/"));
+		ctx.waitUntil(c.endVisits("created<?", now() - VISIT_SECONDS));
 	},
 
 	async fetch(request: Request, env: Env): Promise<Response> {
@@ -1416,7 +1518,7 @@ export default {
 			// Claude-shaped errors on the pass-through, so the SDK raises its normal exception types
 			resp = c.url.pathname.startsWith("/claude/")
 				? json({ type: "error", error: { type: "invalid_request_error", message } }, status)
-				: json({ detail: message }, status);
+				: json({ detail: message, ...(e instanceof HttpError && e.code ? { code: e.code } : {}) }, status);
 		}
 		if (resp.webSocket) return resp;
 		resp = new Response(resp.body, resp);

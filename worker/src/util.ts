@@ -15,6 +15,7 @@ export interface Env {
 	VAPID_PUBLIC_KEY?: string;
 	VAPID_PRIVATE_KEY?: string;
 	VAPID_SUBJECT?: string;
+	LOG_EMAILS?: string; // "1" prints emails instead (wrangler dev only: put it in .dev.vars)
 	MAIL_FROM?: string; // e.g. hello@yourdomain.com, on a domain onboarded to Email Service
 	PUBLIC_URL?: string; // optional: links in emails; defaults to the address the request came in on
 	ADMIN_EMAILS?: string; // comma-separated: who may see /admin (retention); a secret, not in the repo
@@ -27,6 +28,7 @@ export class HttpError extends Error {
 	constructor(
 		readonly status: number,
 		message: string,
+		readonly code?: string, // for the app, when it can do something about it
 	) {
 		super(message);
 	}

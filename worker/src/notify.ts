@@ -81,8 +81,9 @@ async function pushOne(env: Env, sub: PushSub, payload: Record<string, unknown>)
 
 async function sendEmail(env: Env, to: string, subject: string, text: string): Promise<boolean> {
 	if (!env.EMAIL || !env.MAIL_FROM) {
-		// handy for trying things out: the sign-in link appears in `npx wrangler tail`
-		console.log(`EMAIL (email sending not set up) to=${to} subject=${subject}\n${text}`);
+		// Never the text: it can hold a sign-in link, and logs are kept. `npm run signin-link` makes one by hand.
+		console.warn("email isn't set up (MAIL_FROM and the EMAIL binding), so nothing was sent");
+		if (env.LOG_EMAILS === "1") console.log(`EMAIL to=${to} subject=${subject}\n${text}`); // local testing only
 		return false;
 	}
 	try {

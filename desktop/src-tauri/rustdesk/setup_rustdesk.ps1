@@ -1,79 +1,50 @@
-# Alo's one administrator step, run by Alo-Setup.exe (Windows asks "Yes" once).
-#   -OldAlo  removes an older Alo that was installed for all users in Program Files
-#   -Msi     installs RustDesk silently (left out when RustDesk is already installed)
-# Then sets a strong permanent RustDesk password and hands the ID and password to Alo, which passes
-# them to the server once during pairing and deletes the file.
+# Alo's one administrator step, run by Alo-Setup.exe (Windows asks "Yes" once): installs RustDesk if it's
+# missing and the switch that keeps it off (gate.ps1) with its two scheduled tasks.
 param(
     [string]$Owner = [System.Security.Principal.WindowsIdentity]::GetCurrent().Name,
-    [string]$Msi = "",
-    [string]$OldAlo = ""
+    [string]$Msi = ""
 )
 $ErrorActionPreference = "Stop"
+# Alo's installer is a 32-bit program and starts 32-bit PowerShell; this needs the real one
+if ($env:PROCESSOR_ARCHITEW6432) {
+    & "$env:WINDIR\sysnative\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -ExecutionPolicy Bypass -File $PSCommandPath -Owner $Owner -Msi $Msi
+    exit $LASTEXITCODE
+}
+$dir = "C:\Program Files\Alo Remote Help"
+$data = "C:\ProgramData\Alo"
 $exe = "C:\Program Files\RustDesk\rustdesk.exe"
-$out = "C:\ProgramData\Alo"
-# A folder someone else made first could point anywhere, and this runs as administrator: start afresh
-if ((Test-Path $out) -and ((Get-Item $out -Force).Attributes -band [IO.FileAttributes]::ReparsePoint)) { throw "$out is a link" }
-New-Item -ItemType Directory -Force -Path $out | Out-Null
-Start-Transcript -Path (Join-Path $out "setup.log") -Force | Out-Null
+$sid = (New-Object System.Security.Principal.NTAccount $Owner).Translate([System.Security.Principal.SecurityIdentifier]).Value
 
-if ($OldAlo -and (Test-Path (Join-Path $OldAlo "unins000.exe"))) {
-    Start-Process -FilePath (Join-Path $OldAlo "unins000.exe") -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART" -Wait
-}
-
-if ($Msi -and -not (Test-Path $exe)) {
-    $p = Start-Process msiexec.exe -ArgumentList "/i", "`"$Msi`"", "/qn", "CREATESTARTMENUSHORTCUTS=`"N`"", "CREATEDESKTOPSHORTCUTS=`"N`"", "INSTALLPRINTER=`"N`"" -Wait -PassThru
-    if ($p.ExitCode -ne 0) { throw "RustDesk install failed: $($p.ExitCode)" }
-}
-if (-not (Test-Path $exe)) { Stop-Transcript | Out-Null; exit 0 }
-
-# Wait for the RustDesk service to come up after the silent install
-for ($i = 0; $i -lt 30 -and -not (Get-Service -Name "RustDesk" -ErrorAction SilentlyContinue); $i++) {
-    Start-Sleep -Seconds 2
-}
-Start-Sleep -Seconds 3
-
-# 20 random characters from an unambiguous alphabet
-$alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789".ToCharArray()
-$bytes = New-Object byte[] 20
-[System.Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($bytes)
-$password = -join ($bytes | ForEach-Object { $alphabet[$_ % $alphabet.Length] })
-
-& $exe --password $password | Out-String | Out-Null
-
-# Only accept the permanent password (no one-time codes a scammer could ask her to read out).
-# Option name taken from RustDesk's settings; harmless if a future version renames it.
-# approve-mode matters most: RustDesk's default also lets a stranger in if she clicks Accept, with no password.
-# The rest are doors the family doesn't use.
-$options = [ordered]@{
-    "verification-method" = "use-permanent-password"
-    "approve-mode" = "password"
-    "allow-remote-config-modification" = "N"
-    "enable-lan-discovery" = "N"
-    "direct-server" = "N"
-    "enable-tunnel" = "N"
-    "enable-terminal" = "N"
-    "enable-camera" = "N"
-}
-foreach ($o in $options.Keys) { try { & $exe --option $o $options[$o] | Out-String | Out-Null } catch { } }
-if ("$(& $exe --option approve-mode | Out-String)".Trim() -ne "password") { Write-Output "WARNING: approve-mode is not set" }
-
-$id = ""
-for ($i = 0; $i -lt 10 -and -not $id; $i++) {
-    $id = (& $exe --get-id | Out-String).Trim()
-    if (-not $id) { Start-Sleep -Seconds 2 }
-}
-
-# Only SYSTEM, administrators and the person Alo runs for may read it (not whoever typed the admin
-# password). Locked before the password goes in, so there is no moment when others can read it.
-$file = Join-Path $out "rustdesk.json"
-Remove-Item -Path $file -Force -ErrorAction SilentlyContinue
-New-Item -ItemType File -Path $file | Out-Null
-$acl = New-Object System.Security.AccessControl.FileSecurity
+# Where the password is handed over. Anyone can make a folder in ProgramData, so take it over: only
+# administrators write, Alo's person reads.
+if ((Test-Path $data) -and ((Get-Item $data -Force).Attributes -band [IO.FileAttributes]::ReparsePoint)) { throw "$data is a link" }
+New-Item -ItemType Directory -Force -Path $data | Out-Null
+$admins = New-Object System.Security.Principal.SecurityIdentifier "S-1-5-32-544"
+$acl = New-Object System.Security.AccessControl.DirectorySecurity
+$acl.SetOwner($admins)
 $acl.SetAccessRuleProtection($true, $false)
-foreach ($who in @("NT AUTHORITY\SYSTEM", "BUILTIN\Administrators", $Owner)) {
-    try { $acl.AddAccessRule((New-Object System.Security.AccessControl.FileSystemAccessRule($who, "FullControl", "Allow"))) } catch { }
+foreach ($rule in @(@("S-1-5-18", "FullControl"), @("S-1-5-32-544", "FullControl"), @($sid, "ReadAndExecute"))) {
+    $acl.AddAccessRule((New-Object System.Security.AccessControl.FileSystemAccessRule((New-Object System.Security.Principal.SecurityIdentifier $rule[0]), $rule[1], "ContainerInherit,ObjectInherit", "None", "Allow")))
 }
-Set-Acl -Path $file -AclObject $acl
-# ASCII: Windows PowerShell's UTF8 adds a byte-order mark
-@{ rustdesk_id = $id; rustdesk_password = $password } | ConvertTo-Json | Set-Content -Path $file -Encoding ASCII
-Stop-Transcript | Out-Null
+Set-Acl -Path $data -AclObject $acl
+# from older versions: a file with a RustDesk password that never changed
+Remove-Item "$data\rustdesk.json", "$data\setup.log" -Force -ErrorAction SilentlyContinue
+
+New-Item -ItemType Directory -Force -Path $dir | Out-Null
+$ours = -not (Test-Path $exe)
+if (Test-Path "$dir\config.json") { $ours = [bool](Get-Content "$dir\config.json" -Raw | ConvertFrom-Json).ours }
+Copy-Item (Join-Path $PSScriptRoot "gate.ps1") "$dir\gate.ps1" -Force
+@{ owner = $sid; msi = $Msi; ours = $ours } | ConvertTo-Json | Set-Content "$dir\config.json" -Encoding UTF8
+
+# Run as SYSTEM; Alo's person may start them (and nothing else)
+foreach ($t in @("open", "close")) {
+    $action = New-ScheduledTaskAction -Execute "$env:WINDIR\System32\WindowsPowerShell\v1.0\powershell.exe" -Argument "-NoProfile -NonInteractive -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$dir\gate.ps1`" -Do $t"
+    $settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -MultipleInstances IgnoreNew -ExecutionTimeLimit (New-TimeSpan -Hours 3) -Hidden
+    $principal = New-ScheduledTaskPrincipal -UserId "S-1-5-18" -LogonType ServiceAccount -RunLevel Highest
+    Register-ScheduledTask -TaskName "Alo remote help $t" -Description "Alo's remote help: RustDesk is off unless the family has been let in." -Action $action -Settings $settings -Principal $principal -Force | Out-Null
+    $svc = New-Object -ComObject Schedule.Service
+    $svc.Connect()
+    $svc.GetFolder("\").GetTask("Alo remote help $t").SetSecurityDescriptor("D:P(A;;FA;;;SY)(A;;FA;;;BA)(A;;GRGX;;;$sid)", 0)
+}
+
+& "$dir\gate.ps1" -Do setup

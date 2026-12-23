@@ -18,7 +18,7 @@
   const view = $derived(s.warning ? 'warning' : s.confirm ? 'confirm' : 'answer');
 
   // keep the last confirm/warning content while it fades out
-  let lastConfirm = $state({ description: '', allowVoice: false });
+  let lastConfirm: NonNullable<PanelState['confirm']> = $state({ description: '', allowVoice: false });
   let lastWarning = $state({ title: '', text: '' });
   $effect(() => { if (s.confirm) lastConfirm = s.confirm; });
   $effect(() => { if (s.warning) lastWarning = s.warning; });
@@ -173,13 +173,13 @@
       <section class="view card-view" class:on={view === 'confirm'}>
         <header class="head">
           <AloFace face="talking" size={cardFace(fs)} />
-          <h2 class="t-headline" style:font-size="{Math.floor(fs * 1.45)}px">{t('shall_i_title', s.lang)}</h2>
+          <h2 class="t-headline" style:font-size="{Math.floor(fs * 1.45)}px">{lastConfirm.title ?? t('shall_i_title', s.lang)}</h2>
         </header>
-        <div class="scroll grow-y"><p class="t-body" style:font-size="{fs}px">{lastConfirm.description}</p></div>
+        <div class="scroll grow-y"><p class="t-body pre" style:font-size="{fs}px">{lastConfirm.description}</p></div>
         <div class="actions">
           <Button kind="soft" size={fs} onclick={() => call('confirm_answer', { yes: false })}>{t('no', s.lang)}</Button>
           <span class="grow"></span>
-          <Button kind="main" size={fs} onclick={() => call('confirm_answer', { yes: true })}>{t('yes', s.lang)}</Button>
+          <Button kind="main" size={fs} onclick={() => call('confirm_answer', { yes: true })}>{lastConfirm.yes ?? t('yes', s.lang)}</Button>
         </div>
       </section>
 
