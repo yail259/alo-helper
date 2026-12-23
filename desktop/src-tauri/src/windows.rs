@@ -83,7 +83,7 @@ pub fn size_for(label: &str, font_size: u32) -> (f64, f64) {
             let f = fs.clamp(17.0, 28.0);
             ((f * 40.0).max(1000.0), (f * 30.0).max(760.0))
         }
-        WAITING => ((fs * 18.0).round().max(560.0), (fs * 9.5).round() + 220.0),
+        WAITING => ((fs * 18.0).round().max(560.0), (fs * 11.0).round() + 220.0),
         MENU => {
             let f = fs.clamp(18.0, 30.0);
             menu_size("face", f)

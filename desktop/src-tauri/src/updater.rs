@@ -15,8 +15,9 @@
 //! - Bug 5: checks never overlap (one check at a time; `check()` returns the pending update instead of
 //!   downloading again). `check_now()` is the guarded version for the family's "update" command.
 //! - `current_version()` = `version.json` beside the exe, else the crate version.
-//! - Installer arguments: latest.json's `update.args` (list of strings, `{log}` is replaced by the log
-//!   path) if present; else `msiexec /i <file> /qn /norestart` for an `.msi`; else `/S` (this app's NSIS
+//! - latest.json must be signed (Ed25519, `signature`): the key lives on the publisher's own computer, never
+//!   on the server, so someone who breaks into the server still can't put a program on every PC.
+//! - Installer arguments are ours, never the server's: `msiexec /i <file> /qn /norestart` for an `.msi`; else `/S` (this app's NSIS
 //!   installer; the Python app's Inno installer is never installed by this updater).
 //! - `start()` does nothing in debug builds unless `ALO_UPDATE_DEV=1`.
 
@@ -41,6 +42,26 @@ pub struct Update {
     pub path: PathBuf,
     /// Arguments for the installer (`{log}` already filled in).
     pub args: Vec<String>,
+}
+
+/// Who may publish updates: the public half of the key `installer/publish.py` signs with. Building your
+/// own Alo? Set ALO_UPDATE_PUBKEY (64 hex digits) when you build.
+const PUBLISHER: &str = match option_env!("ALO_UPDATE_PUBKEY") {
+    Some(k) => k,
+    None => "d107c86921708a770d1089396f5c54376add3f87ea849e28da3e876d82fa848b",
+};
+
+/// What is signed: the channel, version, file and checksum together, so none can be swapped.
+fn signed_text(channel: &str, version: &str, file: &str, sha256: &str) -> String {
+    format!("alo-update-v1\n{channel}\n{version}\n{file}\n{sha256}")
+}
+
+/// Did the publisher sign this latest.json?
+pub fn signature_ok(latest: &Value, channel: &str, public_key: &str) -> bool {
+    let s = |p: &str| latest.pointer(p).and_then(Value::as_str).unwrap_or("");
+    let (Ok(key), Ok(sig)) = (hex::decode(public_key), hex::decode(s("/signature"))) else { return false };
+    let text = signed_text(channel, s("/version"), s("/update/file"), s("/update/sha256"));
+    ring::signature::UnparsedPublicKey::new(&ring::signature::ED25519, key).verify(text.as_bytes(), &sig).is_ok()
 }
 
 static BUSY: AtomicBool = AtomicBool::new(false);
@@ -116,11 +137,8 @@ fn sha256_file(path: &Path) -> std::io::Result<String> {
 }
 
 /// Installer arguments for an update file (see the module notes).
-pub fn installer_args(file: &str, update: &Value, log_path: &Path) -> Vec<String> {
+pub fn installer_args(file: &str, log_path: &Path) -> Vec<String> {
     let log = log_path.to_string_lossy().to_string();
-    if let Some(list) = update.get("args").and_then(Value::as_array) {
-        return list.iter().filter_map(Value::as_str).map(|a| a.replace("{log}", &log)).collect();
-    }
     if file.to_ascii_lowercase().ends_with(".msi") {
         return vec!["/qn".into(), "/norestart".into(), "/l*v".into(), log];
     }
@@ -152,6 +170,9 @@ async fn fetch(server: &str, folder: &Path, current: &str) -> anyhow::Result<Opt
         .json()
         .await?;
     let Some((version, update)) = wanted(&latest, current, folder, now_secs()) else { return Ok(None) };
+    if !signature_ok(&latest, LATEST, PUBLISHER) {
+        anyhow::bail!("update {version} isn't signed by Alo's publisher: ignored");
+    }
     let file = update["file"].as_str().unwrap_or_default().to_owned();
     let want_sha = update.get("sha256").and_then(Value::as_str).unwrap_or("").to_ascii_lowercase();
     if want_sha.is_empty() {
@@ -191,7 +212,7 @@ async fn fetch(server: &str, folder: &Path, current: &str) -> anyhow::Result<Opt
         std::fs::rename(&part, &target)?;
     }
     log::info!("update {version} downloaded");
-    let args = installer_args(&file, &update, &folder.join("install.log"));
+    let args = installer_args(&file, &folder.join("install.log"));
     Ok(Some(Update { version, path: target, args }))
 }
 
@@ -389,14 +410,42 @@ mod tests {
     }
 
     #[test]
+    fn only_the_publisher_can_update() {
+        use ring::signature::KeyPair;
+        let key = ring::signature::Ed25519KeyPair::from_seed_unchecked(&[7u8; 32]).unwrap();
+        let public = hex::encode(key.public_key().as_ref());
+        let sig = hex::encode(key.sign(signed_text("latest.json", "0.2.5", "Alo-Update-0.2.5.exe", "ab").as_bytes()));
+        let good = json!({"version": "0.2.5", "update": {"file": "Alo-Update-0.2.5.exe", "sha256": "ab"}, "signature": sig});
+        assert!(signature_ok(&good, "latest.json", &public));
+        assert!(!signature_ok(&good, "latest-mac.json", &public));
+        assert!(!signature_ok(&good, "latest.json", PUBLISHER), "someone else's key");
+        for (at, v) in [("/version", "9.9.9"), ("/update/file", "Alo-Update-9.9.9.exe"), ("/update/sha256", "cd"), ("/signature", "")] {
+            let mut bad = good.clone();
+            *bad.pointer_mut(at).unwrap() = json!(v);
+            assert!(!signature_ok(&bad, "latest.json", &public), "{at}");
+        }
+        assert_eq!(hex::decode(PUBLISHER).unwrap().len(), 32);
+    }
+
+    /// The live latest.json really is signed: `cargo test live_update_is_signed -- --ignored`
+    #[test]
+    #[ignore]
+    fn live_update_is_signed() {
+        let v: Value = crate::remote::block_on(async {
+            reqwest::Client::builder().user_agent(crate::remote::USER_AGENT).build().unwrap()
+                .get(format!("{}/download/latest.json", crate::remote::DEFAULT_SERVER)).send().await.unwrap().json().await.unwrap()
+        });
+        assert!(signature_ok(&v, "latest.json", PUBLISHER), "{v}");
+    }
+
+    #[test]
     fn installer_arguments() {
         let log = Path::new(r"C:\A\updates\install.log");
         assert_eq!(
-            installer_args("Alo-Update-0.2.5.exe", &json!({}), log),
+            installer_args("Alo-Update-0.2.5.exe", log),
             vec!["/S"]
         );
-        assert_eq!(installer_args("x.exe", &json!({"args": ["/S", "/LOG={log}"]}), log), vec!["/S", r"/LOG=C:\A\updates\install.log"]);
-        assert_eq!(installer_args("Alo-Update-0.2.5.msi", &json!({}), log)[0], "/qn");
+        assert_eq!(installer_args("Alo-Update-0.2.5.msi", log)[0], "/qn");
     }
 
     #[test]

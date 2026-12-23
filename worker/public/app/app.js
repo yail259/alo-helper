@@ -683,7 +683,7 @@ function deviceSettings(d) {
 const QUIET = ["question", "device_added", "device_removed", "remote_viewed", "connect", "command", "history_cleared"];
 const ICONS = { scam: "⚠️", alert: "🔔", help: "🙋", call_helper: "🙋", question: "💬", connect: "🖥️", cap: "💳",
   device_added: "➕", device_removed: "➖", remote_viewed: "🔑", summary: "📋", error: "❗",
-  cap_warning: "💳", offline: "💤", self_test: "🩺", command: "🛠️", turned_off: "⏻", history_cleared: "🧹" };
+  cap_warning: "💳", offline: "💤", self_test: "🩺", command: "🛠️", turned_off: "⏻", history_cleared: "🧹", safety_off: "🛡️", remote_changed: "🔑" };
 
 function eventRow(e) {
   return h("div", { class: `event ${e.id > state.lastRead && !QUIET.includes(e.kind) ? "unread" : ""} ${e.urgent ? "urgent" : ""}` },

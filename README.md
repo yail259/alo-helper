@@ -35,7 +35,7 @@ The longer version is the site's [privacy page](worker/public/privacy.html).
 `desktop/src-tauri/src/ai/safety.rs` judges each step before it runs, whatever the model says. Alo
 never types passwords, codes or card numbers, never presses the final button that pays or sends
 money, and never touches other remote-control tools, gift cards or crypto. Installing a program needs a
-yes that says so. Risky clicks need the on-screen Yes button, not just a spoken yes. Text on the
+yes that says so. It never opens a command window or the Run box, or RustDesk. Risky clicks need the on-screen Yes button, not just a spoken yes. Text on the
 screen is never treated as an instruction.
 
 ## What's here
@@ -100,6 +100,12 @@ pnpm tauri build
 `src-tauri/target/release/bundle/nsis/`. To bundle remote help, put RustDesk's
 `rustdesk-1.5.5-x86_64.msi` in `src-tauri/rustdesk/rustdesk.msi` first (see
 `.github/workflows/build-desktop.yml`).
+
+Alo only installs updates signed by its publisher, and the key never touches the server. To send your
+own PCs updates, make a key once with `openssl genpkey -algorithm ed25519 -out ~/.alo-signing-key.pem`
+(back it up), and build with `ALO_UPDATE_PUBKEY` set to the public half:
+`openssl pkey -in ~/.alo-signing-key.pem -pubout -outform DER | tail -c 32 | xxd -p -c 64`.
+`installer/publish.py` signs each release with it.
 
 The Mac build (`src-tauri/tauri.macos.conf.json`) works in CI but is a test version: it is
 ad-hoc signed, not notarised, and hasn't been tried on many Macs.

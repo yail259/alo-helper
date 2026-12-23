@@ -369,8 +369,8 @@
    "zh": "我还连不上网。请看看无线网有没有打开，我会一直再试。"
   },
   "add_pc": {
-   "en": "Ask your family helper to open the Alo app, press “Add a PC” and type in this number:",
-   "zh": "请您的家人打开阿洛的应用，按“添加电脑”，然后输入这个号码："
+   "en": "Ask your family helper to open the Alo app, press “Add a PC” and type in this number. Never read it to a caller:",
+   "zh": "请您的家人打开阿洛的应用，按“添加电脑”，然后输入这个号码。千万别念给打电话来的陌生人："
   },
   "nothing_else": {
    "en": "You don't need to do anything else. This window closes by itself.",

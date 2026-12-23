@@ -265,6 +265,23 @@ impl Remote {
         serde_json::from_slice(&bytes).map_err(|e| RemoteError::Other(format!("bad answer from the server: {e}")))
     }
 
+    /// The installer ran again on a paired PC and set a new RustDesk password: tell the server, then
+    /// delete the file. (It used to stay on the disk, and the family app kept the old password.)
+    pub async fn send_handoff(&self) {
+        let f = Path::new(RUSTDESK_HANDOFF);
+        if !f.exists() {
+            return;
+        }
+        let body = register_body("", f);
+        match self.call(reqwest::Method::POST, "/api/device/remote", Some(&body), TIMEOUT).await {
+            Ok(_) => match std::fs::remove_file(f) {
+                Ok(()) => log::info!("remote help details sent; the hand-off file is gone"),
+                Err(e) => log::warn!("couldn't delete the RustDesk hand-off file: {e}"),
+            },
+            Err(e) => log::warn!("couldn't send the remote help details: {e}"),
+        }
+    }
+
     // --- first run ---
 
     /// Register this PC: `{token, match_code}`. Sends the computer name and the installer's RustDesk

@@ -71,7 +71,6 @@ pub fn run() {
                 }
             }
         }))
-        .plugin(tauri_plugin_opener::init())
         .invoke_handler(commands::handler())
         .setup(move |app| {
             // the Mac: a helper in the menu bar, not an app in the Dock with its own menus
@@ -176,6 +175,7 @@ pub async fn begin(app: AppHandle) {
                     tokio::time::sleep(Duration::from_secs(3)).await;
                     continue;
                 }
+                remote.send_handoff().await;
                 core.win.hide(windows::WAITING);
                 if let Some(w) = core.win.get(windows::WAITING) {
                     let _ = w.close();

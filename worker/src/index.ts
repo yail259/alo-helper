@@ -39,11 +39,12 @@ export { DeviceLink } from "./live";
 
 const ANTHROPIC_URL = "https://api.anthropic.com/v1/messages";
 const ALLOWED_MODELS = new Set(["claude-opus-5-5", "claude-haiku-5-5", "claude-sonnet-5-5"]);
+const ALLOWED_FALLBACKS = new Set([...ALLOWED_MODELS, "claude-opus-4-8", "claude-opus-5", "claude-sonnet-5"]);
 const ALLOWED_BETAS = new Set(["server-side-fallback-2026-07-01"]);
 const MAX_TOKENS_CAP = 16000;
 const SESSION_DAYS = 60;
 const LOGIN_LINK_MINUTES = 20;
-const CODE_HOURS = 24;
+const CODE_HOURS = 1; // the PC shows a fresh one by itself when it runs out
 
 // $ per million tokens: [input, output, cache write, cache read]. Estimates for the cost log.
 const PRICES: Record<string, [number, number, number, number]> = {
@@ -129,6 +130,10 @@ export function checkRequestBody(body: Row): string | null {
 	if (!Number.isInteger(body.max_tokens) || body.max_tokens > MAX_TOKENS_CAP) return "max_tokens too large";
 	if ("stream" in body && typeof body.stream !== "boolean") return "stream must be true or false";
 	for (const key of ["mcp_servers", "container", "speed"]) if (key in body) return `${key} not allowed`;
+	// a fallback may only name models we allow (and price)
+	const fallbacks = body.fallbacks;
+	if (fallbacks !== undefined && fallbacks !== "default" && !(Array.isArray(fallbacks) && fallbacks.every((f) => ALLOWED_FALLBACKS.has(f?.model))))
+		return "fallback model not allowed";
 	const tools = body.tools ?? [];
 	if (!Array.isArray(tools)) return "tools must be a list";
 	for (const tool of tools) {
@@ -328,7 +333,7 @@ class Ctx {
 		kind: string,
 		title: string,
 		message = "",
-		{ urgent = false, push = true } = {},
+		{ urgent = false, push = true, except = 0 } = {}, // except: the helper who did it, who needn't be told
 	): Promise<number> {
 		const eid = await this.db.insert(
 			"INSERT INTO events (family_id, device_id, kind, title, message, urgent, created) VALUES (?,?,?,?,?,?,?)",
@@ -342,8 +347,9 @@ class Ctx {
 		);
 		if (push) {
 			const subs = await this.db.q(
-				"SELECT p.* FROM push_subs p JOIN memberships m ON m.helper_id=p.helper_id WHERE m.family_id=?",
+				"SELECT p.* FROM push_subs p JOIN memberships m ON m.helper_id=p.helper_id WHERE m.family_id=? AND m.helper_id<>?",
 				familyId,
+				except,
 			);
 			const results = await outbox.push(this.env, subs.map(asSub), {
 				title,
@@ -507,6 +513,11 @@ on("GET", "/auth/verify", async (c) => {
 });
 
 on("POST", "/auth/verify", async (c) => {
+	// Only our own button may finish a sign-in: another site could otherwise sign you in to its account,
+	// and you'd add their PC to a stranger's family. (Our page sends no referrer, so Origin can be "null".)
+	const site = c.request.headers.get("sec-fetch-site"), origin = c.request.headers.get("origin");
+	if (site ? site !== "same-origin" && site !== "none" : origin && origin !== "null" && origin !== c.url.origin)
+		throw new HttpError(403, "Please open the link from your email again.");
 	let token = "";
 	try {
 		token = str((await c.request.formData()).get("token"));
@@ -718,7 +729,7 @@ on("POST", "/api/families/:fid/devices/claim", async (c, fid) => {
 	await c.membership(helper.id, fid);
 	const body = await bodyOf(c.request);
 	const code = str(body.code).replace(/\D/g, "");
-	if (!(await c.db.rateOk(`claim:${helper.id}`, 10, 3600))) throw new HttpError(429, "Too many tries. Please wait an hour.");
+	if (!((await c.db.rateOk(`claim:${helper.id}`, 10, 3600)) && (await c.db.rateOk(`claim-ip:${c.clientIp}`, 20, 3600)))) throw new HttpError(429, "Too many tries. Please wait an hour.");
 	let d = await c.db.one("SELECT * FROM devices WHERE status='pending' AND match_code=? AND code_expires>?", code, now());
 	if (!d) throw new HttpError(404, "That code didn't match a waiting PC. Check the code on their screen.");
 	const person = str(body.person_name).trim().slice(0, 40) || "Grandma";
@@ -730,10 +741,16 @@ on("POST", "/api/families/:fid/devices/claim", async (c, fid) => {
 	return json(await c.deviceSummary(d));
 });
 
+const PROTECTIONS: Record<string, string> = {
+	scan_enabled: "the scam check",
+	ask_before_acting: "asking before Alo does things",
+};
+
 on("PATCH", "/api/devices/:did", async (c, did) => {
 	const helper = await c.helperWrite();
 	let d = await c.deviceForHelper(did, helper.id);
 	const body = await bodyOf(c.request);
+	const before: Row = settingsOf(d);
 	const settings = cleanSettings(savedSettings(d), body.settings);
 	const person = str(body.person_name ?? d.person_name).trim().slice(0, 40) || d.person_name;
 	let cap = d.daily_cap_usd;
@@ -745,6 +762,11 @@ on("PATCH", "/api/devices/:did", async (c, did) => {
 	await c.db.run("UPDATE devices SET settings=?, person_name=?, daily_cap_usd=? WHERE id=?", JSON.stringify(settings), person, cap, did);
 	d = (await c.db.one("SELECT * FROM devices WHERE id=?", did))!;
 	await c.sendLive(did, { type: "settings", ...(await c.deviceConfig(d)) });
+	// Turning a protection off is never silent: the rest of the family hears who did it.
+	const after: Row = settingsOf(d);
+	const off = Object.keys(PROTECTIONS).filter((k) => before[k] && !after[k]).map((k) => PROTECTIONS[k]);
+	if (off.length)
+		await c.addEvent(d.family_id, did, "safety_off", `${who(helper)} turned off a safety setting on ${d.person_name}'s PC`, `Now off: ${off.join(", ")}.`, { except: helper.id });
 	return json(await c.deviceSummary(d));
 });
 
@@ -762,21 +784,31 @@ on("DELETE", "/api/devices/:did", async (c, did) => {
 	return json({ ok: true });
 });
 
+const connectingNotice = (helper: Row) => ({
+	type: "announce",
+	text: `${helper.name || "Your helper"} is connecting to help you. You'll see the mouse move by itself. That's them.`,
+});
+
 on("GET", "/api/devices/:did/remote", async (c, did) => {
 	const helper = await c.currentHelper();
 	const d = await c.deviceForHelper(did, helper.id);
 	const secret = c.env.SECRET_KEY;
 	const password = d.rustdesk_password_enc && secret ? await open(secret, d.rustdesk_password_enc) : null;
-	await c.addEvent(d.family_id, did, "remote_viewed", `${who(helper)} viewed the remote-access password`, "", { push: false });
+	// Whoever can read this can take over the screen, so it is never quiet: the PC says it aloud and the
+	// rest of the family is told.
+	await c.sendLive(did, connectingNotice(helper));
+	await c.addEvent(d.family_id, did, "remote_viewed", `${who(helper)} opened remote help for ${d.person_name}'s PC`,
+		"If you didn't expect this, call them, and check who is in your family group.", { except: helper.id });
 	return json({ rustdesk_id: d.rustdesk_id, password });
 });
 
 on("POST", "/api/devices/:did/remote", async (c, did) => {
 	// For PCs where the installer couldn't set RustDesk up: enter the details by hand.
 	const helper = await c.helperWrite();
-	await c.deviceForHelper(did, helper.id);
+	const d = await c.deviceForHelper(did, helper.id);
 	const body = await bodyOf(c.request);
 	await c.storeRemote(did, str(body.rustdesk_id), str(body.password));
+	await c.addEvent(d.family_id, did, "remote_changed", `${who(helper)} changed the remote help details for ${d.person_name}'s PC`, "", { except: helper.id });
 	return json(await c.deviceSummary((await c.db.one("SELECT * FROM devices WHERE id=?", did))!));
 });
 
@@ -784,10 +816,7 @@ on("POST", "/api/devices/:did/connect", async (c, did) => {
 	const helper = await c.helperWrite();
 	const d = await c.deviceForHelper(did, helper.id);
 	const name = helper.name || "Your helper";
-	const announced = await c.sendLive(did, {
-		type: "announce",
-		text: `${name} is connecting to help you. You'll see the mouse move by itself. That's them.`,
-	});
+	const announced = await c.link(did).online(); // the notice itself goes out with the password, below in /remote
 	await c.addEvent(d.family_id, did, "connect", `${name} connected to ${d.person_name}'s PC`, "", { push: false });
 	return json({ announced, rustdesk_id: d.rustdesk_id });
 });
@@ -861,6 +890,16 @@ on("PATCH", "/api/device/settings", async (c) => {
 	const settings = cleanSettings(savedSettings(d), allowed);
 	await c.db.run("UPDATE devices SET settings=? WHERE id=?", JSON.stringify(settings), d.id);
 	return json({ ok: true, settings: { ...DEFAULT_SETTINGS, ...settings } });
+});
+
+on("POST", "/api/device/remote", async (c) => {
+	// The installer set RustDesk up again on this PC: its new ID and password.
+	const d = await c.deviceFromToken(bearer(c.request));
+	const body = await bodyOf(c.request);
+	const id = str(body.rustdesk_id), password = str(body.rustdesk_password);
+	if (!id || !password) throw new HttpError(400, "send the ID and the password");
+	await c.storeRemote(d.id, id, password);
+	return json({ ok: true });
 });
 
 on("POST", "/api/device/alert", async (c) => {
@@ -1020,7 +1059,7 @@ on("POST", "/claude/v1/messages", async (c) => {
 		.filter(Boolean);
 	if (betas.some((b) => !ALLOWED_BETAS.has(b))) throw new HttpError(400, "beta not allowed");
 	if (betas.length) headers["anthropic-beta"] = betas.join(",");
-	const upstream = await fetch(c.env.UPSTREAM_URL || ANTHROPIC_URL, { method: "POST", headers, body: raw });
+	const upstream = await fetch(c.env.UPSTREAM_URL || ANTHROPIC_URL, { method: "POST", headers, body: JSON.stringify(body) }); // what was checked, not the raw text
 	const passthrough = new Headers();
 	for (const k of ["request-id", "retry-after", "content-type"]) {
 		const v = upstream.headers.get(k);
@@ -1382,6 +1421,9 @@ export default {
 		if (resp.webSocket) return resp;
 		resp = new Response(resp.body, resp);
 		if (!resp.headers.has("X-Content-Type-Options")) resp.headers.set("X-Content-Type-Options", "nosniff");
+		resp.headers.set("Strict-Transport-Security", "max-age=31536000");
+		if ((resp.headers.get("content-type") ?? "").startsWith("text/html"))
+			resp.headers.set("Content-Security-Policy", "default-src 'none'; img-src 'self'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; form-action 'self'; base-uri 'none'; frame-ancestors 'none'");
 		if (!resp.headers.has("Referrer-Policy")) resp.headers.set("Referrer-Policy", "no-referrer");
 		return resp;
 	},

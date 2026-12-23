@@ -4,7 +4,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { env } from "cloudflare:test";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { BASE, call, Client, familyWithPc, signIn, world, type World } from "./helpers";
-import { checkQuietPcs } from "../src/index";
+import { checkQuietPcs, checkRequestBody } from "../src/index";
 
 let w: World;
 let upstream: Request[];
@@ -98,6 +98,38 @@ describe("Alo server", () => {
 		const events = (await helper.json("GET", `/api/families/${fid}/events`)).events;
 		expect(events[0].kind).toBe("remote_viewed");
 		expect(events[0].title).toContain("Sam");
+	});
+
+	it("never opens remote help or drops a protection quietly", async () => {
+		const { helper, fid, did, pc, auth } = await familyWithPc(w);
+		await helper.post(`/api/families/${fid}/invites`, { email: "ana@example.com" });
+		const ana = await signIn(w, "ana@example.com");
+		await helper.post("/api/push/subscribe", { endpoint: "https://push.example/sam", keys: { p256dh: "x", auth: "y" } });
+		w.pushes.length = 0;
+		await ana.json("GET", `/api/devices/${did}/remote`);
+		expect(w.pushes.map((p) => p[1].title)).toEqual(["ana@example.com opened remote help for Grandma's PC"]);
+		await helper.json("GET", `/api/devices/${did}/remote`); // your own doesn't buzz your phone
+		await ana.patch(`/api/devices/${did}`, { settings: { chimes: false } });
+		await ana.patch(`/api/devices/${did}`, { settings: { scan_enabled: false } });
+		await ana.patch(`/api/devices/${did}`, { settings: { scan_enabled: false } }); // already off
+		const said = w.pushes.filter((p) => (p[0] as any[]).length).map((p) => p[1]);
+		expect(said.length).toBe(2);
+		expect(said[1]).toMatchObject({ body: "Now off: the scam check." });
+		// the PC itself may replace its details; nobody without its key may
+		expect((await pc.post("/api/device/remote", { rustdesk_id: "9", rustdesk_password: "new" })).status).toBe(401);
+		expect((await pc.req("POST", "/api/device/remote", { json: { rustdesk_id: "987", rustdesk_password: "new" }, headers: auth })).status).toBe(200);
+		expect(await helper.json("GET", `/api/devices/${did}/remote`)).toEqual({ rustdesk_id: "987", password: "new" });
+	});
+
+	it("won't let another site finish a sign-in, or name a pricier fallback model", async () => {
+		const c = new Client();
+		for (const headers of [{ "sec-fetch-site": "cross-site" }, { origin: "https://evil.example" }] as Record<string, string>[])
+			expect((await c.req("POST", "/auth/verify", { form: { token: "x" }, headers })).status).toBe(403);
+		const page = await c.get("/auth/verify?token=x");
+		expect(page.headers.get("content-security-policy")).toContain("frame-ancestors 'none'");
+		const base = { model: "claude-haiku-5-5", max_tokens: 10 };
+		expect(checkRequestBody({ ...base, fallbacks: [{ model: "claude-fable-5-2" }] })).toBe("fallback model not allowed");
+		expect(checkRequestBody({ ...base, fallbacks: "default" })).toBe(null);
 	});
 
 	it("passes the SDK through and enforces the spending cap", async () => {
@@ -396,6 +428,7 @@ describe("Alo server", () => {
 		await vi.waitFor(() => expect(got.length).toBe(2));
 		expect(got[1]).toMatchObject({ font_size: 30, scan_enabled: false });
 		expect((await helper.json("POST", `/api/devices/${did}/connect`, {})).announced).toBe(true);
+		await helper.get(`/api/devices/${did}/remote`); // opening the password is what's announced, not the button
 		await vi.waitFor(() => expect(got.length).toBe(3));
 		expect(got[2].text).toContain("Sam is connecting");
 		await helper.delete(`/api/devices/${did}`);

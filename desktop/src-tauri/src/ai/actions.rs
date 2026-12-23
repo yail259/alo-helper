@@ -255,6 +255,13 @@ pub fn key_list(keys: &[Value]) -> (Vec<String>, Vec<String>) {
 static URI: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^(https?://|ms-settings:|mailto:|x-apple\.systempreferences:)").unwrap());
 static BARE_DOMAIN: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^[\w-]+(\.[\w-]+)+(/\S*)?$").unwrap());
 
+/// A plain app name ("Notepad", "Zoom Workplace"): the only thing worth typing into the Start menu, which
+/// would also run a path or a command line.
+pub fn is_app_name(target: &str) -> bool {
+    let t = target.trim();
+    !t.is_empty() && t.chars().count() <= 60 && !t.contains(['\\', '/', ':', '|', '<', '>', '"', '%', ';', '`', '$', '=', '\n', '\r'])
+}
+
 pub fn resolve_open(target: &str) -> Option<String> {
     let trimmed = target.trim();
     let low = trimmed.to_lowercase();
@@ -559,6 +566,9 @@ pub fn execute(action: &Value, shot: Option<&Shot>, cancel: &Cancel) -> Result<S
             if target.is_empty() {
                 return Ok("Error: open needs a target (an app name, a web address or a Settings page).".into());
             }
+            if resolve_open(target).is_none() && !is_app_name(target) {
+                return Ok("Error: open takes an app's name, a web address or a Settings page, not a file path or a command.".into());
+            }
             let mut input = Input::new(cancel)?;
             open(&mut input, target)
         }
@@ -616,6 +626,16 @@ mod tests {
         assert_eq!(resolve_open("bbc.co.uk/news").as_deref(), Some("https://bbc.co.uk/news"));
         assert_eq!(resolve_open("solitaire"), None);
         assert_eq!(resolve_open("microsoft word"), None);
+    }
+
+    #[test]
+    fn only_app_names_reach_the_start_menu() {
+        for ok in ["Zoom Workplace", "微信", "Notepad++", "Solitaire & Casual Games"] {
+            assert!(is_app_name(ok), "{ok}");
+        }
+        for bad in ["", r"C:\Users\x\a.exe", r"\\evil\share\a.exe", "file:///c:/a.exe", "x | y", "a\nb"] {
+            assert!(!is_app_name(bad), "{bad}");
+        }
     }
 
     #[test]

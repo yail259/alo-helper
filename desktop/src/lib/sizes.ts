@@ -56,7 +56,7 @@ export function voiceGeom(fs0: number) {
 }
 
 export function waitingGeom(fs: number) {
-  return { w: Math.max(560, Math.round(fs * 18)), h: Math.round(fs * 9.5) + 220 }; // inner size of a framed window
+  return { w: Math.max(560, Math.round(fs * 18)), h: Math.round(fs * 11) + 220 }; // inner size of a framed window
 }
 
 /** Window sizes for every label, for the gallery and the NOTES table. */

@@ -9,12 +9,29 @@ latest.json, so a PC never sees a version whose file isn't there yet.
 import hashlib
 import json
 import os
+import subprocess
 import sys
+import tempfile
 import time
 import urllib.parse
 import urllib.request
 
 PART = 90 * 1024 * 1024  # under the Worker's 100 MB request limit
+
+
+KEY = os.path.expanduser(os.environ.get("ALO_SIGNING_KEY", "~/.alo-signing-key.pem"))
+
+
+def sign(channel: str, version: str, update: dict) -> str:
+    """Alo only installs updates signed with this key, which never goes to the server. Make one with
+    `openssl genpkey -algorithm ed25519 -out ~/.alo-signing-key.pem` (and back it up: without it no PC
+    can be updated again); its public half is built into the app (ALO_UPDATE_PUBKEY in updater.rs)."""
+    text = f"alo-update-v1\n{channel}\n{version}\n{update['file']}\n{update['sha256']}"
+    with tempfile.NamedTemporaryFile() as f:
+        f.write(text.encode())
+        f.flush()
+        return subprocess.run(["openssl", "pkeyutl", "-sign", "-rawin", "-inkey", KEY, "-in", f.name],
+                              check=True, capture_output=True).stdout.hex()
 
 
 class Site:
@@ -57,6 +74,8 @@ class Site:
 
 
 def main(version: str, dist: str = "dist", kind: str = "inno") -> None:
+    if not os.path.exists(KEY):
+        sys.exit(f"No signing key at {KEY}: Alo would refuse this update. See sign() in this file.")
     site = Site()
     if kind == "mac":
         # the Mac: the disk image people download, the app bundle Alo updates itself from
@@ -64,6 +83,7 @@ def main(version: str, dist: str = "dist", kind: str = "inno") -> None:
         update = site.upload(os.path.join(dist, "Alo-Mac.app.tar.gz"), f"Alo-Update-{version}.tar.gz")
         latest = {"version": version, "setup": setup, "update": update,
                   "published": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
+        latest["signature"] = sign("latest-mac.json", version, update)
         site.post("put", "latest-mac.json", json.dumps(latest).encode())
         print(f"latest-mac.json now says {version}")
         return
@@ -73,6 +93,7 @@ def main(version: str, dist: str = "dist", kind: str = "inno") -> None:
         update["args"] = ["/S"]   # the Tauri (NSIS) installer; the Python app's Inno one uses its defaults
     latest = {"version": version, "setup": setup, "update": update,
               "published": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
+    latest["signature"] = sign("latest.json", version, update)
     site.post("put", "latest.json", json.dumps(latest).encode())
     print(f"latest.json now says {version}")
 

@@ -11,6 +11,8 @@ param(
 $ErrorActionPreference = "Stop"
 $exe = "C:\Program Files\RustDesk\rustdesk.exe"
 $out = "C:\ProgramData\Alo"
+# A folder someone else made first could point anywhere, and this runs as administrator: start afresh
+if ((Test-Path $out) -and ((Get-Item $out -Force).Attributes -band [IO.FileAttributes]::ReparsePoint)) { throw "$out is a link" }
 New-Item -ItemType Directory -Force -Path $out | Out-Null
 Start-Transcript -Path (Join-Path $out "setup.log") -Force | Out-Null
 
@@ -40,7 +42,20 @@ $password = -join ($bytes | ForEach-Object { $alphabet[$_ % $alphabet.Length] })
 
 # Only accept the permanent password (no one-time codes a scammer could ask her to read out).
 # Option name taken from RustDesk's settings; harmless if a future version renames it.
-try { & $exe --option verification-method use-permanent-password | Out-String | Out-Null } catch { }
+# approve-mode matters most: RustDesk's default also lets a stranger in if she clicks Accept, with no password.
+# The rest are doors the family doesn't use.
+$options = [ordered]@{
+    "verification-method" = "use-permanent-password"
+    "approve-mode" = "password"
+    "allow-remote-config-modification" = "N"
+    "enable-lan-discovery" = "N"
+    "direct-server" = "N"
+    "enable-tunnel" = "N"
+    "enable-terminal" = "N"
+    "enable-camera" = "N"
+}
+foreach ($o in $options.Keys) { try { & $exe --option $o $options[$o] | Out-String | Out-Null } catch { } }
+if ("$(& $exe --option approve-mode | Out-String)".Trim() -ne "password") { Write-Output "WARNING: approve-mode is not set" }
 
 $id = ""
 for ($i = 0; $i -lt 10 -and -not $id; $i++) {
@@ -48,15 +63,17 @@ for ($i = 0; $i -lt 10 -and -not $id; $i++) {
     if (-not $id) { Start-Sleep -Seconds 2 }
 }
 
-# ASCII: Windows PowerShell's UTF8 adds a byte-order mark
+# Only SYSTEM, administrators and the person Alo runs for may read it (not whoever typed the admin
+# password). Locked before the password goes in, so there is no moment when others can read it.
 $file = Join-Path $out "rustdesk.json"
-@{ rustdesk_id = $id; rustdesk_password = $password } | ConvertTo-Json | Set-Content -Path $file -Encoding ASCII
-
-# Only SYSTEM, administrators and the person Alo runs for may read it (not whoever typed the admin password)
+Remove-Item -Path $file -Force -ErrorAction SilentlyContinue
+New-Item -ItemType File -Path $file | Out-Null
 $acl = New-Object System.Security.AccessControl.FileSecurity
 $acl.SetAccessRuleProtection($true, $false)
 foreach ($who in @("NT AUTHORITY\SYSTEM", "BUILTIN\Administrators", $Owner)) {
     try { $acl.AddAccessRule((New-Object System.Security.AccessControl.FileSystemAccessRule($who, "FullControl", "Allow"))) } catch { }
 }
 Set-Acl -Path $file -AclObject $acl
+# ASCII: Windows PowerShell's UTF8 adds a byte-order mark
+@{ rustdesk_id = $id; rustdesk_password = $password } | ConvertTo-Json | Set-Content -Path $file -Encoding ASCII
 Stop-Transcript | Out-Null
